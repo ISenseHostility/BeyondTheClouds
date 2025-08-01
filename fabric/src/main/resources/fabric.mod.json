@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "beyond_the_clouds",
+  "version": "${version}",
+  "name": "Beyond The Clouds",
+  "description": "Beyond The Clouds Update, improving Minecraft's sky exploration.",
+  "authors": [
+    "Respawned"
+  ],
+  "contact": {
+    "homepage": "respawned.cc"
+  },
+  "license": "All-Rights-Reserved",
+  "icon": "assets/beyond_the_clouds/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "cc.respawned.beyond_the_clouds.fabric.BeyondTheCloudsFabric"
+    ],
+    "client": [
+      "cc.respawned.beyond_the_clouds.fabric.client.BeyondTheCloudsFabricClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.14",
+    "minecraft": "~1.21.7",
+    "java": ">=21",
+    "architectury": ">=17.0.6",
+    "fabric-api": "*"
+  },
+  "suggests": {
+    "another-mod": "*"
+  }
+}

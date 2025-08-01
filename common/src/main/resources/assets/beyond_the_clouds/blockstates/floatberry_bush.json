@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "age=0": {
+      "model": "beyond_the_clouds:block/floatberry_bush_stage0"
+    },
+    "age=1": {
+      "model": "beyond_the_clouds:block/floatberry_bush_stage1"
+    }
+  }
+}

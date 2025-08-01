@@ -1,0 +1,15 @@
+{
+  "name": "beyond_the_clouds:connectors/vertical",
+  "fallback": "minecraft:empty",
+  "elements": [
+    {
+      "weight": 1,
+      "element": {
+        "location": "beyond_the_clouds:connectors/vertical_connector",
+        "processors": "minecraft:empty",
+        "projection": "rigid",
+        "element_type": "minecraft:single_pool_element"
+      }
+    }
+  ]
+}

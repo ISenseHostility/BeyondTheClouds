@@ -1,0 +1,36 @@
+modLoader = "javafml"
+loaderVersion = "[2,)"
+#issueTrackerURL = ""
+license = "All Rights Reserved"
+
+[[mods]]
+modId = "beyond_the_clouds"
+version = "${version}"
+displayName = "Beyond The Clouds"
+authors = "Respawned"
+description = '''
+Beyond The Clouds Update, improving Minecraft's sky exploration.
+'''
+#logoFile = ""
+
+[[dependencies.beyond_the_clouds]]
+modId = "neoforge"
+type = "required"
+versionRange = "[21,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.beyond_the_clouds]]
+modId = "minecraft"
+type = "required"
+versionRange = "[1.21.7,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.beyond_the_clouds]]
+modId = "architectury"
+type = "required"
+versionRange = "[17.0.6,)"
+ordering = "AFTER"
+side = "BOTH"
+

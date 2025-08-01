@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cross",
+  "textures": {
+    "cross": "beyond_the_clouds:block/floatberry_bush_stage1"
+  }
+}
