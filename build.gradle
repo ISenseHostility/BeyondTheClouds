@@ -1,7 +1,10 @@
+import me.modmuss50.mpp.ReleaseType
+
 plugins {
     id 'dev.architectury.loom' version '1.10-SNAPSHOT' apply false
     id 'architectury-plugin' version '3.4-SNAPSHOT'
     id 'com.gradleup.shadow' version '8.3.6' apply false
+    id 'me.modmuss50.mod-publish-plugin' version '2.2.1' apply false
 }
 
 architectury {
@@ -65,6 +68,78 @@ subprojects {
             // Notice: This block does NOT have the same function as the block in the top level.
             // The repositories here will be used for publishing your artifact, not for
             // retrieving dependencies.
+        }
+    }
+}
+
+// ---------------------------------------------------------------- publishing
+// `./gradlew publishMods` uploads the Fabric and NeoForge jars to Modrinth and CurseForge.
+// The "Publish" GitHub Actions workflow runs it with the tokens from the repository secrets.
+// Add -PpublishDryRun=true to check the whole release without uploading anything.
+
+def modVersion = project.mod_version
+
+// The release notes are the "## <mod_version>" section of CHANGELOG.md.
+def releaseChangelog = providers.fileContents(layout.projectDirectory.file('CHANGELOG.md')).asText.map { String text ->
+    def section = text =~ /(?ms)^## \Q${modVersion}\E[^\n]*\n(.*?)(?=^## |\z)/
+    if (!section.find() || !section.group(1).trim()) {
+        throw new GradleException("CHANGELOG.md has no notes under '## ${modVersion}'. Add them before publishing.")
+    }
+    // Versions use ### subheadings in CHANGELOG.md; the published notes use ## like earlier releases.
+    section.group(1).trim().replaceAll(/(?m)^### /, '## ')
+}
+
+// release (default), beta or alpha
+def releaseType = providers.gradleProperty('releaseType').orElse('release')
+        .map { it == 'release' ? ReleaseType.STABLE : ReleaseType.of(it) }
+
+def curseforgeProjectId = providers.gradleProperty('curseforge_project_id').map { it.trim() }.filter { !it.isEmpty() }
+        .orElse(providers.provider {
+            throw new GradleException('Set curseforge_project_id in gradle.properties to the Project ID shown on the CurseForge project page.')
+        })
+
+def publishMinecraftVersions = providers.gradleProperty('publish_minecraft_versions').get().split(',')*.trim()
+def publishedLoaders = [fabric: 'Fabric', neoforge: 'NeoForge']
+
+configure(subprojects.findAll { publishedLoaders.containsKey(it.name) }) {
+    apply plugin: 'me.modmuss50.mod-publish-plugin'
+
+    def loaderName = publishedLoaders[project.name]
+    def isFabric = project.name == 'fabric'
+
+    publishMods {
+        file = tasks.named('remapJar').flatMap { it.archiveFile }
+        // Same naming as the earlier uploads: "Beyond The Clouds Fabric 21.7.0", version number "21.7.0".
+        displayName = "Beyond The Clouds $loaderName $modVersion"
+        version = modVersion
+        changelog = releaseChangelog
+        type = releaseType
+        modLoaders.add(project.name)
+        dryRun = providers.gradleProperty('publishDryRun').map { it.toBoolean() }.orElse(false)
+
+        modrinth {
+            accessToken = providers.environmentVariable('MODRINTH_TOKEN')
+            projectId = rootProject.modrinth_project_id
+            minecraftVersions.addAll(publishMinecraftVersions)
+            environment = CLIENT_AND_SERVER
+            requires 'architectury-api'
+            if (isFabric) {
+                requires 'fabric-api'
+            }
+        }
+
+        curseforge {
+            accessToken = providers.environmentVariable('CURSEFORGE_TOKEN')
+            projectId = curseforgeProjectId
+            projectSlug = rootProject.curseforge_project_slug
+            minecraftVersions.addAll(publishMinecraftVersions)
+            javaVersions.add(JavaVersion.VERSION_21)
+            client = true
+            server = true
+            requires 'architectury-api'
+            if (isFabric) {
+                requires 'fabric-api'
+            }
         }
     }
 }

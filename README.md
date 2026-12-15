@@ -137,6 +137,17 @@ To start a development client:
 | `fabric`   | Fabric entry points and client render-layer setup                               |
 | `neoforge` | NeoForge entry point                                                            |
 
+### Publishing a release
+
+1. Raise `mod_version` in `gradle.properties`, and add a `## <version>` section with the release notes to [`CHANGELOG.md`](CHANGELOG.md).
+2. In the Actions tab, run the **Publish** workflow. It builds both jars and checks the whole release with a dry run. Then it uploads the jars to Modrinth and CurseForge.
+
+The workflow needs two repository secrets: `MODRINTH_TOKEN` and `CURSEFORGE_TOKEN`. To check a release locally without uploading anything, run:
+
+```bash
+./gradlew build publishMods -PpublishDryRun=true
+```
+
 <a id="support"></a>
 <img src=".github/media/header-support.png" alt="Support" width="100%">
 

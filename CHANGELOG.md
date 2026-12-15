@@ -1,0 +1,36 @@
+# Changelog
+
+Each release takes its notes from the section below that matches `mod_version` in `gradle.properties`. Add a new `## <version>` section at the top before you publish.
+
+## 21.7.1
+
+### Fixed
+- Gaseous vents now drop when mined with a pickaxe, and mine at the right speed.
+- The active gaseous vent's crackling sound now plays.
+- Floatberries can be planted on any dirt-type block or farmland. Planting plays the right sound and doesn't use up the berry in creative mode.
+- Floating islands no longer generate in Nether and End biomes, where the build limit cut them off.
+- Pistons now break updraft columns instead of pushing them.
+- NeoForge dedicated servers crashed on startup with Architectury API 17.0.6. The mod now requires Architectury API 17.0.8 or newer.
+
+### Changed
+- Gaseous vents can also be lit with a fire charge.
+- Active gaseous vents give off light, smoke and small flames.
+- Updrafts lift every mob the same way, whatever its height. Sneak to sink slowly.
+- Landing in a floatberry bush cancels fall damage.
+- Updraft columns react as soon as a block is placed in them or removed, instead of being rescanned every half second.
+- Island generation is faster: a failed island placement is no longer retried eight times.
+- Marked as compatible with Minecraft 1.21.8.
+- Added a mod icon and links to the source code and issue tracker.
+
+## 21.7.0
+
+### Added
+- **Small Islands**
+  - Lake Island: a compact island centered around a crystal-clear pond.
+  - Plains Island: open grassy terrain dotted with wildflowers.
+  - Cherry Island: pink-blossomed cherry grove suspended in the sky.
+  - Swamp Island: murky waters with overhanging vines and lily pads.
+  - Mossy Island: verdant moss-covered stones and lush undergrowth.
+- **Medium Islands**
+  - Plains Island: a larger rolling-hill landscape with abundant vanilla resources.
+  - Swamp Island: an expansive swamp ecosystem with deeper pools and foggy patches.
