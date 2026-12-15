@@ -8,12 +8,10 @@
 <a href="LICENSE.txt"><img src=".github/media/badge-license.png" alt="License: All Rights Reserved" height="22"></a>
 </p>
 
-<!-- Uncomment and fill in the project links once the pages are live:
 <p>
-<a href="https://modrinth.com/mod/PROJECT"><img src=".github/media/button-modrinth.png" alt="Download on Modrinth" height="48"></a>
-<a href="https://www.curseforge.com/minecraft/mc-mods/PROJECT"><img src=".github/media/button-curseforge.png" alt="Download on CurseForge" height="48"></a>
+<a href="https://modrinth.com/mod/beyond-the-clouds-mod"><img src=".github/media/button-modrinth.png" alt="Download on Modrinth" height="48"></a>
+<a href="https://www.curseforge.com/minecraft/mc-mods/beyond-the-clouds"><img src=".github/media/button-curseforge.png" alt="Download on CurseForge" height="48"></a>
 </p>
--->
 
 <p>
 <a href="https://fabricmc.net/"><img src=".github/media/button-fabric.png" alt="Runs on Fabric" height="48"></a>
@@ -99,7 +97,7 @@ Vents need a pickaxe to drop. An active vent drops as an active vent.
 
 1. Install [Fabric Loader](https://fabricmc.net/use/) 0.16.14 or newer for Minecraft 1.21.7 or 1.21.8.
 2. Put these in your `mods` folder:
-   - Beyond The Clouds
+   - Beyond The Clouds, from [Modrinth](https://modrinth.com/mod/beyond-the-clouds-mod) or [CurseForge](https://www.curseforge.com/minecraft/mc-mods/beyond-the-clouds)
    - [Fabric API](https://modrinth.com/mod/fabric-api)
    - [Architectury API](https://modrinth.com/mod/architectury-api) 17.0.8 or newer
 
@@ -107,7 +105,7 @@ Vents need a pickaxe to drop. An active vent drops as an active vent.
 
 1. Install [NeoForge](https://neoforged.net/) 21.7 or newer, for Minecraft 1.21.7 or 1.21.8.
 2. Put these in your `mods` folder:
-   - Beyond The Clouds
+   - Beyond The Clouds, from [Modrinth](https://modrinth.com/mod/beyond-the-clouds-mod) or [CurseForge](https://www.curseforge.com/minecraft/mc-mods/beyond-the-clouds)
    - [Architectury API](https://modrinth.com/mod/architectury-api) 17.0.8 or newer
 
 The mod is needed on both the server and the client.
