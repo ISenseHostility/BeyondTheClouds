@@ -1,8 +1,9 @@
 pluginManagement {
     repositories {
-        maven { url "https://maven.fabricmc.net/" }
-        maven { url "https://maven.architectury.dev/" }
-        maven { url "https://files.minecraftforge.net/maven/" }
+        maven { url = "https://maven.fabricmc.net/" }
+        maven { url = "https://maven.architectury.dev/" }
+        // Architectury Loom needs Forge tooling (e.g. installertools) from here, even for NeoForge.
+        maven { url = "https://files.minecraftforge.net/maven/" }
         gradlePluginPortal()
     }
 }

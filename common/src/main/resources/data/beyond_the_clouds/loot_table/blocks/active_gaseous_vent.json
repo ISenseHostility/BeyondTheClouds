@@ -43,5 +43,5 @@
       "rolls": 1.0
     }
   ],
-  "random_sequence": "minecraft:blocks/grass_block"
+  "random_sequence": "beyond_the_clouds:blocks/active_gaseous_vent"
 }
