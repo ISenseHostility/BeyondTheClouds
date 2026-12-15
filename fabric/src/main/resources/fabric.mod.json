@@ -8,9 +8,12 @@
     "Respawned"
   ],
   "contact": {
-    "homepage": "https://respawned.cc"
+    "homepage": "https://respawned.cc",
+    "sources": "https://github.com/ISenseHostility/BeyondTheClouds",
+    "issues": "https://github.com/ISenseHostility/BeyondTheClouds/issues"
   },
   "license": "All-Rights-Reserved",
+  "icon": "assets/beyond_the_clouds/icon.png",
   "environment": "*",
   "entrypoints": {
     "main": [

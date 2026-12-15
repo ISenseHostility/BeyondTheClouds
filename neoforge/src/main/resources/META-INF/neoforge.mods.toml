@@ -1,6 +1,6 @@
 modLoader = "javafml"
 loaderVersion = "[2,)"
-#issueTrackerURL = ""
+issueTrackerURL = "https://github.com/ISenseHostility/BeyondTheClouds/issues"
 license = "All Rights Reserved"
 
 [[mods]]
@@ -11,7 +11,9 @@ authors = "Respawned"
 description = '''
 Beyond The Clouds Update, improving Minecraft's sky exploration.
 '''
-#logoFile = ""
+logoFile = "assets/beyond_the_clouds/icon.png"
+logoBlur = false
+displayURL = "https://github.com/ISenseHostility/BeyondTheClouds"
 
 [[dependencies.beyond_the_clouds]]
 modId = "neoforge"
