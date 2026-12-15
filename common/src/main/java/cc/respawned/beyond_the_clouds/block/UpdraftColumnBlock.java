@@ -1,6 +1,6 @@
 package cc.respawned.beyond_the_clouds.block;
 
-import com.mojang.serialization.MapCodec;
+import cc.respawned.beyond_the_clouds.versioned.ModBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -28,8 +28,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * vent, so the column can cap its own height and grow or collapse through shape updates without
  * the vent having to poll it.
  */
-public class UpdraftColumnBlock extends Block {
-    public static final MapCodec<UpdraftColumnBlock> CODEC = simpleCodec(UpdraftColumnBlock::new);
+public class UpdraftColumnBlock extends ModBlock<UpdraftColumnBlock> {
 
     /** Tallest column a vent sustains, in blocks above the vent. */
     public static final int MAX_HEIGHT = 11;
@@ -45,13 +44,8 @@ public class UpdraftColumnBlock extends Block {
     private static final int REGROW_DELAY = 1;
 
     public UpdraftColumnBlock(BlockBehaviour.Properties properties) {
-        super(properties);
+        super(properties, UpdraftColumnBlock::new);
         this.registerDefaultState(this.stateDefinition.any().setValue(DISTANCE, 1));
-    }
-
-    @Override
-    public MapCodec<UpdraftColumnBlock> codec() {
-        return CODEC;
     }
 
     @Override
@@ -129,7 +123,7 @@ public class UpdraftColumnBlock extends Block {
     }
 
     @Override
-    protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity, InsideBlockEffectApplier effectApplier) {
+    protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity, InsideBlockEffectApplier effectApplier, boolean isPrecise) {
         // An entity usually overlaps several column blocks. Only the block at its feet acts, so the
         // lift is the same for every entity regardless of its height or how many columns it touches.
         if (!entity.blockPosition().equals(pos)) {

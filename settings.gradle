@@ -2,10 +2,15 @@ pluginManagement {
     repositories {
         maven { url = "https://maven.fabricmc.net/" }
         maven { url = "https://maven.architectury.dev/" }
+        maven { url = "https://maven.neoforged.net/releases/" }
         // Architectury Loom needs Forge tooling (e.g. installertools) from here, even for NeoForge.
         maven { url = "https://files.minecraftforge.net/maven/" }
         gradlePluginPortal()
     }
+}
+
+if (!JavaVersion.current().isCompatibleWith(JavaVersion.VERSION_25)) {
+    throw new GradleException("Minecraft 26.1 and newer need Java 25. Run Gradle with JDK 25 (this is Java ${JavaVersion.current()}).")
 }
 
 rootProject.name = 'beyond_the_clouds'

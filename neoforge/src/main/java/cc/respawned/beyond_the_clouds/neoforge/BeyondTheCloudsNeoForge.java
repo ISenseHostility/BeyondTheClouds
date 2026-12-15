@@ -7,8 +7,8 @@ import net.neoforged.fml.common.Mod;
 public final class BeyondTheCloudsNeoForge {
     public BeyondTheCloudsNeoForge() {
         // Run our common setup.
-        // Block render layers come from the "render_type" field in the block model JSON on NeoForge,
-        // so there is no client-only setup to do here.
+        // Since Minecraft 26.1 the game picks each block's render layer from its textures, so there is
+        // no client-only setup to do here.
         BeyondTheClouds.init();
     }
 }

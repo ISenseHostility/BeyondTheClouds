@@ -1,10 +1,46 @@
 import me.modmuss50.mpp.ReleaseType
 
 plugins {
-    id 'dev.architectury.loom' version '1.10-SNAPSHOT' apply false
-    id 'architectury-plugin' version '3.4-SNAPSHOT'
-    id 'com.gradleup.shadow' version '8.3.6' apply false
+    // Minecraft 26.1 and newer are not obfuscated, so Loom is set up without remapping.
+    id 'dev.architectury.loom-no-remap' version '1.17-SNAPSHOT' apply false
+    id 'architectury-plugin' version '3.5-SNAPSHOT'
+    id 'com.gradleup.shadow' version '9.6.1' apply false
     id 'me.modmuss50.mod-publish-plugin' version '2.2.1' apply false
+}
+
+// ---------------------------------------------------------------- Minecraft target
+// One branch builds every supported Minecraft version. `mc` (gradle.properties, or -Pmc=26.1 on the
+// command line) names a file in versions/ that holds the versions of Minecraft, the loaders and the
+// dependencies for that target. A property given on the command line wins over the file.
+
+def mcTarget = providers.gradleProperty('mc').get()
+def targetFile = file("versions/${mcTarget}.properties")
+if (!targetFile.isFile()) {
+    def known = file('versions').listFiles()*.name.findAll { it.endsWith('.properties') }*.minus('.properties').sort()
+    throw new GradleException("There is no versions/${mcTarget}.properties. Pick one of: ${known.join(', ')}")
+}
+def targetProperties = new Properties()
+targetFile.withInputStream { targetProperties.load(it) }
+targetProperties.each { key, value ->
+    if (!project.hasProperty(key)) {
+        ext.set(key, value)
+    }
+}
+if (!project.hasProperty('mod_version')) {
+    ext.mod_version = "${mcTarget}.${project.mod_patch}"
+}
+
+/** Compares two Minecraft versions such as 26.1 and 26.1.2 by their numbers. */
+def compareVersions = { String a, String b ->
+    def x = a.tokenize('.')*.toInteger()
+    def y = b.tokenize('.')*.toInteger()
+    for (int i = 0; i < Math.max(x.size(), y.size()); i++) {
+        int c = (i < x.size() ? x[i] : 0) <=> (i < y.size() ? y[i] : 0)
+        if (c != 0) {
+            return c
+        }
+    }
+    return 0
 }
 
 architectury {
@@ -17,13 +53,38 @@ allprojects {
 }
 
 subprojects {
-    apply plugin: 'dev.architectury.loom'
+    apply plugin: 'dev.architectury.loom-no-remap'
     apply plugin: 'architectury-plugin'
     apply plugin: 'maven-publish'
 
     base {
         // Set up a suffixed format for the mod jar names, e.g. `example-fabric`.
         archivesName = "$rootProject.archives_name-$project.name"
+    }
+
+    // Code and resources that differ between Minecraft versions live next to src/main, in folders named
+    // before-<version> (used when building for an older Minecraft) and since-<version> (that version and newer).
+    // For example common/src/since-26.3/java is compiled for 26.3 and 26.4, but not for 26.1 or 26.2.
+    sourceSets.main {
+        (project.file('src').listFiles() ?: []).findAll { it.isDirectory() }.sort().each { File dir ->
+            def range = dir.name =~ /^(before|since)-(\d+(?:\.\d+)*)$/
+            if (range.matches()) {
+                int c = compareVersions(mcTarget, range.group(2))
+                if (range.group(1) == 'before' ? c < 0 : c >= 0) {
+                    java.srcDir(new File(dir, 'java'))
+                    resources.srcDir(new File(dir, 'resources'))
+                }
+            }
+        }
+    }
+
+    // Every Minecraft target gets its own build and run folders. Switching targets keeps the other
+    // builds, and a development world is never opened in an older version than it was saved in.
+    layout.buildDirectory = layout.projectDirectory.dir("build/$mcTarget")
+    loom {
+        runs.configureEach {
+            runDir "run/$mcTarget"
+        }
     }
 
     repositories {
@@ -35,22 +96,21 @@ subprojects {
     }
 
     dependencies {
-        minecraft "net.minecraft:minecraft:$rootProject.minecraft_version"
-        mappings loom.officialMojangMappings()
+        minecraft "com.mojang:minecraft:$rootProject.minecraft_version"
     }
 
     java {
-        // Loom will automatically attach sourcesJar to a RemapSourcesJar task and to the "build" task
-        // if it is present.
+        // Loom will automatically attach sourcesJar to the "build" task if it is present.
         // If you remove this line, sources will not be generated.
         withSourcesJar()
 
-        sourceCompatibility = JavaVersion.VERSION_21
-        targetCompatibility = JavaVersion.VERSION_21
+        sourceCompatibility = JavaVersion.VERSION_25
+        targetCompatibility = JavaVersion.VERSION_25
     }
 
     tasks.withType(JavaCompile).configureEach {
-        it.options.release = 21
+        it.options.encoding = 'UTF-8'
+        it.options.release = 25
     }
 
     // Configure Maven publishing.
@@ -73,17 +133,21 @@ subprojects {
 }
 
 // ---------------------------------------------------------------- publishing
-// `./gradlew publishMods` uploads the Fabric and NeoForge jars to Modrinth and CurseForge.
-// The "Publish" GitHub Actions workflow runs it with the tokens from the repository secrets.
+// `./gradlew publishMods -Pmc=<target>` uploads that target's Fabric and NeoForge jars to Modrinth and CurseForge.
+// The "Publish" GitHub Actions workflow runs it for every target with the tokens from the repository secrets.
 // Add -PpublishDryRun=true to check the whole release without uploading anything.
+
+// The loader projects create their shadowJar task in their own build scripts, so read those first.
+evaluationDependsOnChildren()
 
 def modVersion = project.mod_version
 
-// The release notes are the "## <mod_version>" section of CHANGELOG.md.
+// The release notes are the CHANGELOG.md section whose "## " heading lists mod_version. One section can
+// cover the jars of every Minecraft target, e.g. "## 26.1.0, 26.2.0, 26.3.0, 26.4.0".
 def releaseChangelog = providers.fileContents(layout.projectDirectory.file('CHANGELOG.md')).asText.map { String text ->
-    def section = text =~ /(?ms)^## \Q${modVersion}\E[^\n]*\n(.*?)(?=^## |\z)/
+    def section = text =~ /(?ms)^## (?=[^\n]*?(?<![\w.+-])\Q${modVersion}\E(?![\w.+-]))[^\n]*\n(.*?)(?=^## |\z)/
     if (!section.find() || !section.group(1).trim()) {
-        throw new GradleException("CHANGELOG.md has no notes under '## ${modVersion}'. Add them before publishing.")
+        throw new GradleException("CHANGELOG.md has no notes under a '## ' heading that lists ${modVersion}. Add them before publishing.")
     }
     // Versions use ### subheadings in CHANGELOG.md; the published notes use ## like earlier releases.
     section.group(1).trim().replaceAll(/(?m)^### /, '## ')
@@ -98,7 +162,7 @@ def curseforgeProjectId = providers.gradleProperty('curseforge_project_id').map 
             throw new GradleException('Set curseforge_project_id in gradle.properties to the Project ID shown on the CurseForge project page.')
         })
 
-def publishMinecraftVersions = providers.gradleProperty('publish_minecraft_versions').get().split(',')*.trim()
+def publishMinecraftVersions = project.publish_minecraft_versions.split(',')*.trim()
 def publishedLoaders = [fabric: 'Fabric', neoforge: 'NeoForge']
 
 configure(subprojects.findAll { publishedLoaders.containsKey(it.name) }) {
@@ -108,8 +172,9 @@ configure(subprojects.findAll { publishedLoaders.containsKey(it.name) }) {
     def isFabric = project.name == 'fabric'
 
     publishMods {
-        file = tasks.named('remapJar').flatMap { it.archiveFile }
-        // Same naming as the earlier uploads: "Beyond The Clouds Fabric 21.7.0", version number "21.7.0".
+        // Minecraft is not obfuscated, so the shaded jar is the mod jar that ships (there is no remapJar).
+        file = tasks.named('shadowJar').flatMap { it.archiveFile }
+        // Same naming as the earlier uploads: "Beyond The Clouds Fabric 26.4.0", version number "26.4.0".
         displayName = "Beyond The Clouds $loaderName $modVersion"
         version = modVersion
         changelog = releaseChangelog
@@ -133,7 +198,7 @@ configure(subprojects.findAll { publishedLoaders.containsKey(it.name) }) {
             projectId = curseforgeProjectId
             projectSlug = rootProject.curseforge_project_slug
             minecraftVersions.addAll(publishMinecraftVersions)
-            javaVersions.add(JavaVersion.VERSION_21)
+            javaVersions.add(JavaVersion.VERSION_25)
             client = true
             server = true
             requires 'architectury-api'

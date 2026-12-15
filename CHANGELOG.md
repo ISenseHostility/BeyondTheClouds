@@ -1,6 +1,14 @@
 # Changelog
 
-Each release takes its notes from the section below that matches `mod_version` in `gradle.properties`. Add a new `## <version>` section at the top before you publish.
+Each release takes its notes from the section below whose `## ` heading lists the version being published. A jar's version is its Minecraft version followed by `mod_patch` from `gradle.properties`, so one section can cover every Minecraft version, e.g. `## 26.1.0, 26.2.0, 26.3.0, 26.4.0`. Add a new section at the top before you publish.
+
+## 26.1.0, 26.2.0, 26.3.0, 26.4.0
+
+### Changed
+- Updated to Minecraft 26.1, 26.1.1, 26.1.2, 26.2, 26.3 and 26.4. Each Minecraft version has its own download: 26.1.0 is for 26.1 to 26.1.2, 26.2.0 for 26.2, 26.3.0 for 26.3 and 26.4.0 for 26.4.
+- Requires Java 25 and the Architectury API for your Minecraft version: 20.0.4 or newer on 26.1 to 26.1.2, 21.2.14 on 26.2, 22.1.7 on 26.3 and 23.2.3 on 26.4.
+- The mobs that walk through floatberry bushes without slowing down (foxes and bees) are now listed in the entity type tag `beyond_the_clouds:not_slowed_by_floatberry_bushes`, so data packs can change them.
+- Minecraft 1.21.7 and 1.21.8 are no longer updated. Version 21.7.1 stays available for them.
 
 ## 21.7.1
 

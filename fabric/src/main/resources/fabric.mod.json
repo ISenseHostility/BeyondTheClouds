@@ -18,16 +18,13 @@
   "entrypoints": {
     "main": [
       "cc.respawned.beyond_the_clouds.fabric.BeyondTheCloudsFabric"
-    ],
-    "client": [
-      "cc.respawned.beyond_the_clouds.fabric.client.BeyondTheCloudsFabricClient"
     ]
   },
   "depends": {
-    "fabricloader": ">=0.16.14",
-    "minecraft": ">=1.21.7 <1.21.9",
-    "java": ">=21",
-    "architectury": ">=17.0.8",
-    "fabric-api": ">=0.129.0"
+    "fabricloader": ">=${fabric_loader}",
+    "minecraft": "${minecraft_range}",
+    "java": ">=25",
+    "architectury": ">=${architectury}",
+    "fabric-api": ">=${fabric_api}"
   }
 }

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "beyond_the_clouds:gaseous_vent"
+        }
+      ],
+      "rolls": 1
+    }
+  ],
+  "random_sequence": "beyond_the_clouds:blocks/gaseous_vent"
+}

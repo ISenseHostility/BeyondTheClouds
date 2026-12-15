@@ -3,12 +3,23 @@
 # Start it from the Actions tab: "Publish" > "Run workflow".
 # Before running it:
 #   1. Add the repository secrets MODRINTH_TOKEN and CURSEFORGE_TOKEN.
-#   2. Set mod_version in gradle.properties and add a matching "## <version>" section to CHANGELOG.md.
+#   2. Set mod_patch in gradle.properties and add a CHANGELOG.md section whose "## " heading lists every
+#      version being released, e.g. "## 26.1.0, 26.2.0, 26.3.0, 26.4.0".
 name: Publish
 
 on:
   workflow_dispatch:
     inputs:
+      minecraft:
+        description: Minecraft version to release for (a file in versions/), or all of them
+        type: choice
+        options:
+          - all
+          - '26.1'
+          - '26.2'
+          - '26.3'
+          - '26.4'
+        default: all
       release_type:
         description: Release channel
         type: choice
@@ -41,6 +52,7 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     env:
+      MINECRAFT: ${{ inputs.minecraft }}
       RELEASE_TYPE: ${{ inputs.release_type }}
       TARGET: ${{ inputs.target }}
       DRY_RUN: ${{ inputs.dry_run }}
@@ -50,21 +62,31 @@ jobs:
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
-          java-version: 21
+          java-version: 25
 
       - uses: gradle/actions/setup-gradle@v4
 
-      - name: Read the version and pick the Gradle tasks
+      - name: Pick the Minecraft versions and Gradle tasks
         id: release
         run: |
-          version=$(sed -n 's/^mod_version=//p' gradle.properties)
-          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if [ "$MINECRAFT" = all ]; then
+            targets=$(ls versions/*.properties | xargs -n1 basename | sed 's/\.properties$//' | sort -V | xargs)
+          elif [ -f "versions/$MINECRAFT.properties" ]; then
+            targets=$MINECRAFT
+          else
+            echo "::error::There is no versions/$MINECRAFT.properties."
+            exit 1
+          fi
+          patch=$(sed -n 's/^mod_patch=//p' gradle.properties)
+          versions=$(for t in $targets; do echo -n "$t.$patch "; done | xargs)
+          echo "targets=$targets" >> "$GITHUB_OUTPUT"
+          echo "versions=$versions" >> "$GITHUB_OUTPUT"
           case "$TARGET" in
             modrinth) echo "tasks=publishModrinth" >> "$GITHUB_OUTPUT" ;;
             curseforge) echo "tasks=publishCurseforge" >> "$GITHUB_OUTPUT" ;;
             *) echo "tasks=publishMods" >> "$GITHUB_OUTPUT" ;;
           esac
-          echo "Publishing $version ($RELEASE_TYPE) to $TARGET, dry run: $DRY_RUN"
+          echo "Publishing $versions ($RELEASE_TYPE) to $TARGET, dry run: $DRY_RUN"
 
       - name: Check the tokens are set
         if: ${{ !inputs.dry_run }}
@@ -83,40 +105,56 @@ jobs:
           fi
           exit $missing
 
-      - name: Check the version isn't on Modrinth yet
+      - name: Check the versions aren't on Modrinth yet
         if: ${{ inputs.target != 'curseforge' }}
         env:
-          VERSION: ${{ steps.release.outputs.version }}
+          VERSIONS: ${{ steps.release.outputs.versions }}
         run: |
           project=$(sed -n 's/^modrinth_project_id=//p' gradle.properties)
-          versions=$(curl -fsS -A "${GITHUB_REPOSITORY} publish workflow" "https://api.modrinth.com/v2/project/$project/version")
-          if echo "$versions" | jq -e --arg v "$VERSION" 'any(.[]; .version_number == $v)' > /dev/null; then
-            echo "::error::Version $VERSION is already on Modrinth. Raise mod_version in gradle.properties and add a CHANGELOG.md section for it."
-            exit 1
-          fi
+          published=$(curl -fsS -A "${GITHUB_REPOSITORY} publish workflow" "https://api.modrinth.com/v2/project/$project/version")
+          taken=0
+          for v in $VERSIONS; do
+            if echo "$published" | jq -e --arg v "$v" 'any(.[]; .version_number == $v)' > /dev/null; then
+              echo "::error::Version $v is already on Modrinth. Raise mod_patch in gradle.properties and add a CHANGELOG.md section for it."
+              taken=1
+            fi
+          done
+          exit $taken
 
-      # Checks the whole release (files, changelog, project IDs, dependencies) before anything is uploaded,
-      # so a mistake can't leave the release on one site but not the other.
+      # Checks the whole release (files, changelog, project IDs, dependencies) for every Minecraft version
+      # before anything is uploaded, so a mistake can't leave a release half published.
       - name: Build and check the release
         env:
+          TARGETS: ${{ steps.release.outputs.targets }}
           TASKS: ${{ steps.release.outputs.tasks }}
-        run: ./gradlew build "$TASKS" -PpublishDryRun=true -PreleaseType="$RELEASE_TYPE"
+        run: |
+          for mc in $TARGETS; do
+            echo "::group::Minecraft $mc"
+            ./gradlew build "$TASKS" -Pmc="$mc" -PpublishDryRun=true -PreleaseType="$RELEASE_TYPE"
+            echo "::endgroup::"
+          done
 
       - name: Keep the jars
         uses: actions/upload-artifact@v4
         with:
-          name: beyond-the-clouds-${{ steps.release.outputs.version }}
+          name: beyond-the-clouds-${{ inputs.minecraft }}-${{ github.run_number }}
           path: |
-            fabric/build/libs/*.jar
-            neoforge/build/libs/*.jar
+            fabric/build/*/libs/*.jar
+            neoforge/build/*/libs/*.jar
             !**/*-sources.jar
-            !**/*-dev-shadow.jar
+            !**/*-dev.jar
           if-no-files-found: error
 
       - name: Publish
         if: ${{ !inputs.dry_run }}
         env:
+          TARGETS: ${{ steps.release.outputs.targets }}
           TASKS: ${{ steps.release.outputs.tasks }}
           MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
           CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
-        run: ./gradlew "$TASKS" -PreleaseType="$RELEASE_TYPE"
+        run: |
+          for mc in $TARGETS; do
+            echo "::group::Minecraft $mc"
+            ./gradlew "$TASKS" -Pmc="$mc" -PreleaseType="$RELEASE_TYPE"
+            echo "::endgroup::"
+          done

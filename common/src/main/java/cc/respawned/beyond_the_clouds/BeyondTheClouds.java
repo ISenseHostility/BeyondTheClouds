@@ -3,7 +3,7 @@ package cc.respawned.beyond_the_clouds;
 import cc.respawned.beyond_the_clouds.block.ModBlocks;
 import cc.respawned.beyond_the_clouds.item.ModItems;
 import com.mojang.logging.LogUtils;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.slf4j.Logger;
 
 public final class BeyondTheClouds {
@@ -18,7 +18,7 @@ public final class BeyondTheClouds {
         ModItems.init();
     }
 
-    public static ResourceLocation id(String path) {
-        return ResourceLocation.fromNamespaceAndPath(MOD_ID, path);
+    public static Identifier id(String path) {
+        return Identifier.fromNamespaceAndPath(MOD_ID, path);
     }
 }

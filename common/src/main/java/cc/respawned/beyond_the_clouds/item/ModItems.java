@@ -6,7 +6,7 @@ import dev.architectury.registry.registries.DeferredRegister;
 import dev.architectury.registry.registries.RegistrySupplier;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.food.FoodProperties;
@@ -65,7 +65,7 @@ public final class ModItems {
     private static <T extends Item> RegistrySupplier<T> register(String name,
                                                                 Function<Item.Properties, T> factory,
                                                                 Supplier<Item.Properties> properties) {
-        ResourceLocation id = BeyondTheClouds.id(name);
+        Identifier id = BeyondTheClouds.id(name);
         return ITEMS.register(id, () -> factory.apply(properties.get().setId(ResourceKey.create(Registries.ITEM, id))));
     }
 

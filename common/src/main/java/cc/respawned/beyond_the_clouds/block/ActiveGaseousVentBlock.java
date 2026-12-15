@@ -1,6 +1,6 @@
 package cc.respawned.beyond_the_clouds.block;
 
-import com.mojang.serialization.MapCodec;
+import cc.respawned.beyond_the_clouds.versioned.ModBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -21,8 +21,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * the column repairs itself through shape updates when blocks around it change. Random ticks are a
  * cheap fallback that also start the column for vents placed by world generation.
  */
-public class ActiveGaseousVentBlock extends Block {
-    public static final MapCodec<ActiveGaseousVentBlock> CODEC = simpleCodec(ActiveGaseousVentBlock::new);
+public class ActiveGaseousVentBlock extends ModBlock<ActiveGaseousVentBlock> {
     public static final int LIGHT_LEVEL = 7;
 
     /** Ticks between lighting the vent and the updraft appearing. */
@@ -31,18 +30,13 @@ public class ActiveGaseousVentBlock extends Block {
     private static final int REGROW_DELAY = 1;
 
     public ActiveGaseousVentBlock(Properties properties) {
-        super(properties);
-    }
-
-    @Override
-    public MapCodec<ActiveGaseousVentBlock> codec() {
-        return CODEC;
+        super(properties, ActiveGaseousVentBlock::new);
     }
 
     @Override
     protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
         super.onPlace(state, level, pos, oldState, movedByPiston);
-        if (!level.isClientSide) {
+        if (!level.isClientSide()) {
             level.scheduleTick(pos, this, IGNITION_DELAY);
         }
     }

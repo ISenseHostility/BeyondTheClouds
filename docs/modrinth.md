@@ -1,7 +1,7 @@
 <div align="center" style="text-align: center">
 <img src="https://raw.githubusercontent.com/ISenseHostility/BeyondTheClouds/main/.github/media/banner.png" alt="Beyond The Clouds: floating islands high in the sky" width="100%" style="image-rendering: pixelated">
 <br><br>
-<img src="https://raw.githubusercontent.com/ISenseHostility/BeyondTheClouds/main/.github/media/badge-minecraft.png" alt="Minecraft 1.21.7 - 1.21.8" height="22" style="image-rendering: pixelated">
+<img src="https://raw.githubusercontent.com/ISenseHostility/BeyondTheClouds/main/.github/media/badge-minecraft.png" alt="Minecraft 26.1 - 26.4" height="22" style="image-rendering: pixelated">
 <img src="https://raw.githubusercontent.com/ISenseHostility/BeyondTheClouds/main/.github/media/badge-loaders.png" alt="Loaders: Fabric and NeoForge" height="22" style="image-rendering: pixelated">
 <img src="https://raw.githubusercontent.com/ISenseHostility/BeyondTheClouds/main/.github/media/badge-license.png" alt="License: All Rights Reserved" height="22" style="image-rendering: pixelated">
 <br><br>
@@ -41,7 +41,7 @@
   </tr>
   <tr>
     <td><img src="https://raw.githubusercontent.com/ISenseHostility/BeyondTheClouds/main/.github/media/feature-loaders.png" alt="" width="32" style="image-rendering: pixelated"></td>
-    <td><b>Fabric and NeoForge</b><br>The same content on both loaders, for Minecraft 1.21.7 and 1.21.8.</td>
+    <td><b>Fabric and NeoForge</b><br>The same content on both loaders, for Minecraft 26.1 to 26.4.</td>
   </tr>
 </table>
 
@@ -60,7 +60,7 @@
 3. While you're inside the updraft you rise steadily, and your fall distance resets. **Sneak** to sink slowly instead.
 4. A block placed in the column cuts it off at that point. Remove the block and the updraft grows back. Break the vent and the whole column disappears.
 
-Vents need a pickaxe to drop. An active vent drops as an active vent.
+Vents need a pickaxe to drop. An active vent drops as a dormant vent, unless the pickaxe has Silk Touch.
 
 ### Floatberries and bushes
 
@@ -73,9 +73,11 @@ Vents need a pickaxe to drop. An active vent drops as an active vent.
 
 <img src="https://raw.githubusercontent.com/ISenseHostility/BeyondTheClouds/main/.github/media/header-installation.png" alt="Installation" width="100%" style="image-rendering: pixelated">
 
-**Fabric:** install [Fabric Loader](https://fabricmc.net/use/) 0.16.14 or newer, then put Beyond The Clouds, [Fabric API](https://modrinth.com/mod/fabric-api) and [Architectury API](https://modrinth.com/mod/architectury-api) in your `mods` folder.
+Pick the file for your Minecraft version. The 26.1 file also works on 26.1.1 and 26.1.2.
 
-**NeoForge:** install [NeoForge](https://neoforged.net/) 21.7 or newer, then put Beyond The Clouds and [Architectury API](https://modrinth.com/mod/architectury-api) in your `mods` folder.
+**Fabric:** install [Fabric Loader](https://fabricmc.net/use/) for your Minecraft version, then put Beyond The Clouds, [Fabric API](https://modrinth.com/mod/fabric-api) and [Architectury API](https://modrinth.com/mod/architectury-api) in your `mods` folder.
+
+**NeoForge:** install [NeoForge](https://neoforged.net/) for your Minecraft version, then put Beyond The Clouds and [Architectury API](https://modrinth.com/mod/architectury-api) in your `mods` folder.
 
 The mod is needed on both the server and the client.
 
