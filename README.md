@@ -95,12 +95,14 @@ Vents need a pickaxe to drop. An active vent drops as a dormant vent, unless the
 
 Pick the download for your Minecraft version. Each one needs these loader and Architectury API versions, or newer:
 
-| Minecraft             | Download  | Fabric Loader | NeoForge | Architectury API |
-|-----------------------|-----------|---------------|----------|------------------|
-| 26.1, 26.1.1, 26.1.2  | `26.1.x`  | 0.18.5        | 26.1     | 20.0.4           |
-| 26.2                  | `26.2.x`  | 0.19.5        | 26.2     | 21.2.14          |
-| 26.3                  | `26.3.x`  | 0.19.5        | 26.3     | 22.1.7           |
-| 26.4                  | `26.4.x`  | 0.20.0        | 26.4     | 23.2.3           |
+| Minecraft            | Download | Fabric Loader | NeoForge                | Architectury API |
+|----------------------|----------|---------------|-------------------------|------------------|
+| 26.1, 26.1.1, 26.1.2 | `26.1.x` | 0.18.5        | 26.1.2.21 (26.1.2 only) | 20.0.4           |
+| 26.2                 | `26.2.x` | 0.19.5        | 26.2                    | 21.2.14          |
+| 26.3                 | `26.3.x` | 0.19.5        | 26.3                    | 22.1.7           |
+| 26.4                 | `26.4.x` | 0.20.0        | 26.4                    | 23.2.3           |
+
+On NeoForge, Architectury API needs NeoForge 26.1.2.21 or newer, so the mod runs on Minecraft 26.1.2 but not on 26.1 or 26.1.1. On Fabric it runs on all three.
 
 **Fabric**
 
@@ -128,7 +130,7 @@ You'll need JDK 25. Each build targets one Minecraft version, picked with `-Pmc`
 ./gradlew build -Pmc=26.1
 ```
 
-The jars are written to `fabric/build/<mc>/libs/` and `neoforge/build/<mc>/libs/`. Use the jar without a classifier, not `-sources` or `-dev`. The `26.1` build is the one for 26.1, 26.1.1 and 26.1.2.
+The jars are written to `fabric/build/<mc>/libs/` and `neoforge/build/<mc>/libs/`. Use the jar without a classifier, not `-sources` or `-dev`. The `26.1` build is the one for 26.1, 26.1.1 and 26.1.2 (26.1.2 only on NeoForge).
 
 To start a development client:
 

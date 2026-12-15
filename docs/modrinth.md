@@ -73,7 +73,7 @@ Vents need a pickaxe to drop. An active vent drops as a dormant vent, unless the
 
 <img src="https://raw.githubusercontent.com/ISenseHostility/BeyondTheClouds/main/.github/media/header-installation.png" alt="Installation" width="100%" style="image-rendering: pixelated">
 
-Pick the file for your Minecraft version. The 26.1 file also works on 26.1.1 and 26.1.2.
+Pick the file for your Minecraft version. On Fabric, the 26.1 file also works on 26.1.1 and 26.1.2. On NeoForge it needs Minecraft 26.1.2, because Architectury API needs NeoForge 26.1.2.21 or newer.
 
 **Fabric:** install [Fabric Loader](https://fabricmc.net/use/) for your Minecraft version, then put Beyond The Clouds, [Fabric API](https://modrinth.com/mod/fabric-api) and [Architectury API](https://modrinth.com/mod/architectury-api) in your `mods` folder.
 

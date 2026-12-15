@@ -162,7 +162,6 @@ def curseforgeProjectId = providers.gradleProperty('curseforge_project_id').map 
             throw new GradleException('Set curseforge_project_id in gradle.properties to the Project ID shown on the CurseForge project page.')
         })
 
-def publishMinecraftVersions = project.publish_minecraft_versions.split(',')*.trim()
 def publishedLoaders = [fabric: 'Fabric', neoforge: 'NeoForge']
 
 configure(subprojects.findAll { publishedLoaders.containsKey(it.name) }) {
@@ -170,6 +169,11 @@ configure(subprojects.findAll { publishedLoaders.containsKey(it.name) }) {
 
     def loaderName = publishedLoaders[project.name]
     def isFabric = project.name == 'fabric'
+    // A target file can list other game versions for one loader, e.g. neoforge_publish_minecraft_versions.
+    def loaderVersionsKey = "${project.name}_publish_minecraft_versions"
+    def publishMinecraftVersions = (rootProject.hasProperty(loaderVersionsKey)
+            ? rootProject.property(loaderVersionsKey)
+            : rootProject.publish_minecraft_versions).toString().split(',')*.trim()
 
     publishMods {
         // Minecraft is not obfuscated, so the shaded jar is the mod jar that ships (there is no remapJar).
