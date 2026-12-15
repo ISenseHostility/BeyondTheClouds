@@ -1,5 +1,6 @@
 {
   "parent": "minecraft:block/cross",
+  "render_type": "minecraft:translucent",
   "textures": {
     "cross": "beyond_the_clouds:block/updraft_column"
   }

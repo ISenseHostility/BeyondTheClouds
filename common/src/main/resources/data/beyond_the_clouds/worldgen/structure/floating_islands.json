@@ -1,10 +1,7 @@
 {
   "biomes": "#beyond_the_clouds:has_structure/floating_islands",
-  "adapt_noise": false,
   "liquid_settings": "ignore_waterlogging",
-  "spawn_overrides": {
-
-  },
+  "spawn_overrides": {},
   "type": "minecraft:jigsaw",
   "start_pool": "beyond_the_clouds:starting_pool",
   "size": 8,

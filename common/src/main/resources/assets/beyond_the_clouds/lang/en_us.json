@@ -3,8 +3,5 @@
   "block.beyond_the_clouds.gaseous_vent": "Gaseous Vent",
   "block.beyond_the_clouds.active_gaseous_vent": "Active Gaseous Vent",
   "block.beyond_the_clouds.updraft_column": "Updraft Column",
-
-  "item.beyond_the_clouds.floatberries": "Floatberries",
-  "item.beyond_the_clouds.gaseous_vent": "Gaseous Vent",
-  "item.beyond_the_clouds.active_gaseous_vent": "Active Gaseous Vent"
+  "item.beyond_the_clouds.floatberries": "Floatberries"
 }

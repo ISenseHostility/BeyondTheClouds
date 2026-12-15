@@ -1,12 +1,8 @@
 package cc.respawned.beyond_the_clouds.block;
 
-import cc.respawned.beyond_the_clouds.BeyondTheClouds;
 import cc.respawned.beyond_the_clouds.item.ModItems;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -23,7 +19,6 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.BonemealableBlock;
 import net.minecraft.world.level.block.VegetationBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -38,13 +33,9 @@ public class FloatberryBushBlock extends VegetationBlock implements Bonemealable
     public static final MapCodec<FloatberryBushBlock> CODEC = simpleCodec(FloatberryBushBlock::new);
     public static final IntegerProperty AGE = BlockStateProperties.AGE_1;
 
-    public FloatberryBushBlock() {
-        this(Properties.ofFullCopy(Blocks.SWEET_BERRY_BUSH).setId(ResourceKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath(BeyondTheClouds.MOD_ID, "floatberry_bush"))));
-        this.registerDefaultState(this.stateDefinition.any().setValue(AGE, 0));
-    }
-
     public FloatberryBushBlock(Block.Properties properties) {
         super(properties);
+        this.registerDefaultState(this.stateDefinition.any().setValue(AGE, 0));
     }
 
     @Override
