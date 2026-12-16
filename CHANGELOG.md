@@ -6,8 +6,8 @@ Each release takes its notes from the section below whose `## ` heading lists th
 
 ### Changed
 - Updated to Minecraft 26.1, 26.1.1, 26.1.2, 26.2, 26.3 and 26.4. Each Minecraft version has its own download: 26.1.0 is for 26.1 to 26.1.2, 26.2.0 for 26.2, 26.3.0 for 26.3 and 26.4.0 for 26.4.
-- Requires Java 25 and the Architectury API for your Minecraft version: 20.0.4 or newer on 26.1 to 26.1.2, 21.2.14 on 26.2, 22.1.7 on 26.3 and 23.2.3 on 26.4.
-- On NeoForge, the 26.1.0 download needs Minecraft 26.1.2 and NeoForge 26.1.2.21 or newer: Architectury API does not load on older NeoForge builds, including all of those for Minecraft 26.1 and 26.1.1. On Fabric it runs on 26.1, 26.1.1 and 26.1.2.
+- No longer needs Architectury API. On Fabric it still needs Fabric API; on NeoForge it needs no other mods.
+- Requires Java 25, like Minecraft 26.1 and newer.
 - The mobs that walk through floatberry bushes without slowing down (foxes and bees) are now listed in the entity type tag `beyond_the_clouds:not_slowed_by_floatberry_bushes`, so data packs can change them.
 - Minecraft 1.21.7 and 1.21.8 are no longer updated. Version 21.7.1 stays available for them.
 

@@ -16,7 +16,6 @@
 <p>
 <a href="https://fabricmc.net/"><img src=".github/media/button-fabric.png" alt="Runs on Fabric" height="48"></a>
 <a href="https://neoforged.net/"><img src=".github/media/button-neoforge.png" alt="Runs on NeoForge" height="48"></a>
-<a href="https://modrinth.com/mod/architectury-api"><img src=".github/media/button-architectury.png" alt="Requires Architectury API" height="48"></a>
 </p>
 
 **[About](#about) · [Features](#features) · [How it works](#how-it-works) · [Installation](#installation) · [Building](#building) · [Support](#support)**
@@ -30,7 +29,7 @@
 
 **Beyond The Clouds** makes the sky worth exploring. Clusters of floating islands drift high above the overworld, each with its own small biome. Gaseous vents push columns of rising air into the sky, and floatberries let you float up for a closer look.
 
-The mod runs on Fabric and NeoForge from a single codebase, built with [Architectury](https://docs.architectury.dev/).
+The mod runs on Fabric and NeoForge from a single codebase. Apart from Fabric API on Fabric, it needs no other mods.
 
 <a id="features"></a>
 <img src=".github/media/header-features.png" alt="Features" width="100%">
@@ -93,16 +92,14 @@ Vents need a pickaxe to drop. An active vent drops as a dormant vent, unless the
 <a id="installation"></a>
 <img src=".github/media/header-installation.png" alt="Installation" width="100%">
 
-Pick the download for your Minecraft version. Each one needs these loader and Architectury API versions, or newer:
+Pick the download for your Minecraft version. Each one needs these versions, or newer:
 
-| Minecraft            | Download | Fabric Loader | NeoForge                | Architectury API |
-|----------------------|----------|---------------|-------------------------|------------------|
-| 26.1, 26.1.1, 26.1.2 | `26.1.x` | 0.18.5        | 26.1.2.21 (26.1.2 only) | 20.0.4           |
-| 26.2                 | `26.2.x` | 0.19.5        | 26.2                    | 21.2.14          |
-| 26.3                 | `26.3.x` | 0.19.5        | 26.3                    | 22.1.7           |
-| 26.4                 | `26.4.x` | 0.20.0        | 26.4                    | 23.2.3           |
-
-On NeoForge, Architectury API needs NeoForge 26.1.2.21 or newer, so the mod runs on Minecraft 26.1.2 but not on 26.1 or 26.1.1. On Fabric it runs on all three.
+| Minecraft            | Download | Fabric Loader | Fabric API | NeoForge |
+|----------------------|----------|---------------|------------|----------|
+| 26.1, 26.1.1, 26.1.2 | `26.1.x` | 0.18.5        | 0.145.1    | 26.1     |
+| 26.2                 | `26.2.x` | 0.19.5        | 0.161.2    | 26.2     |
+| 26.3                 | `26.3.x` | 0.19.5        | 0.169.4    | 26.3     |
+| 26.4                 | `26.4.x` | 0.20.0        | 0.169.4    | 26.4     |
 
 **Fabric**
 
@@ -110,14 +107,11 @@ On NeoForge, Architectury API needs NeoForge 26.1.2.21 or newer, so the mod runs
 2. Put these in your `mods` folder:
    - Beyond The Clouds, from [Modrinth](https://modrinth.com/mod/beyond-the-clouds-mod) or [CurseForge](https://www.curseforge.com/minecraft/mc-mods/beyond-the-clouds)
    - [Fabric API](https://modrinth.com/mod/fabric-api)
-   - [Architectury API](https://modrinth.com/mod/architectury-api)
 
 **NeoForge**
 
 1. Install [NeoForge](https://neoforged.net/) for your Minecraft version.
-2. Put these in your `mods` folder:
-   - Beyond The Clouds, from [Modrinth](https://modrinth.com/mod/beyond-the-clouds-mod) or [CurseForge](https://www.curseforge.com/minecraft/mc-mods/beyond-the-clouds)
-   - [Architectury API](https://modrinth.com/mod/architectury-api)
+2. Put Beyond The Clouds, from [Modrinth](https://modrinth.com/mod/beyond-the-clouds-mod) or [CurseForge](https://www.curseforge.com/minecraft/mc-mods/beyond-the-clouds), in your `mods` folder.
 
 The mod is needed on both the server and the client.
 
@@ -130,7 +124,7 @@ You'll need JDK 25. Each build targets one Minecraft version, picked with `-Pmc`
 ./gradlew build -Pmc=26.1
 ```
 
-The jars are written to `fabric/build/<mc>/libs/` and `neoforge/build/<mc>/libs/`. Use the jar without a classifier, not `-sources` or `-dev`. The `26.1` build is the one for 26.1, 26.1.1 and 26.1.2 (26.1.2 only on NeoForge).
+The jars are written to `fabric/build/<mc>/libs/` and `neoforge/build/<mc>/libs/`. Use the jar without a classifier, not `-sources` or `-dev`. The `26.1` build is the one for 26.1, 26.1.1 and 26.1.2.
 
 To start a development client:
 
@@ -145,12 +139,14 @@ To start a development client:
 | Module     | Contents                                                                        |
 |------------|---------------------------------------------------------------------------------|
 | `common`   | All gameplay code, assets and data (blocks, items, worldgen, loot tables, tags) |
-| `fabric`   | Fabric entry point                                                              |
-| `neoforge` | NeoForge entry point                                                            |
+| `fabric`   | Fabric entry point: registers the blocks and items, and fills the creative tabs |
+| `neoforge` | NeoForge entry point: the same, through NeoForge's events                       |
+
+The build uses [Architectury](https://docs.architectury.dev/)'s Gradle plugins to share `common` between the loaders. The mod itself doesn't use Architectury API: `common` declares its blocks and items in a `ModRegistrar`, and each entry point registers them.
 
 ### Versions
 
-Each Minecraft target has a file in [`versions/`](versions) with its Minecraft, loader, Fabric API, NeoForge and Architectury versions, and the Minecraft versions its jars are published for.
+Each Minecraft target has a file in [`versions/`](versions) with its Minecraft, Fabric Loader, Fabric API and NeoForge versions, and the Minecraft versions its jars are published for.
 
 Most code is shared by every target. Where Minecraft changed, the code that differs lives in folders next to `src/main`:
 

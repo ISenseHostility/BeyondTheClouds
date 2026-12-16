@@ -29,10 +29,4 @@ versionRange = "${minecraft_range}"
 ordering = "NONE"
 side = "BOTH"
 
-[[dependencies.beyond_the_clouds]]
-modId = "architectury"
-type = "required"
-versionRange = "[${architectury},)"
-ordering = "AFTER"
-side = "BOTH"
 

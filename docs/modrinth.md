@@ -5,7 +5,6 @@
 <img src="https://raw.githubusercontent.com/ISenseHostility/BeyondTheClouds/main/.github/media/badge-loaders.png" alt="Loaders: Fabric and NeoForge" height="22" style="image-rendering: pixelated">
 <img src="https://raw.githubusercontent.com/ISenseHostility/BeyondTheClouds/main/.github/media/badge-license.png" alt="License: All Rights Reserved" height="22" style="image-rendering: pixelated">
 <br><br>
-<a href="https://modrinth.com/mod/architectury-api"><img src="https://raw.githubusercontent.com/ISenseHostility/BeyondTheClouds/main/.github/media/button-architectury.png" alt="Requires Architectury API" height="48" style="image-rendering: pixelated"></a>
 <a href="https://modrinth.com/mod/fabric-api"><img src="https://raw.githubusercontent.com/ISenseHostility/BeyondTheClouds/main/.github/media/button-fabric-api.png" alt="Requires Fabric API on Fabric" height="48" style="image-rendering: pixelated"></a>
 <a href="https://github.com/ISenseHostility/BeyondTheClouds"><img src="https://raw.githubusercontent.com/ISenseHostility/BeyondTheClouds/main/.github/media/button-source.png" alt="Source code on GitHub" height="48" style="image-rendering: pixelated"></a>
 </div>
@@ -73,11 +72,11 @@ Vents need a pickaxe to drop. An active vent drops as a dormant vent, unless the
 
 <img src="https://raw.githubusercontent.com/ISenseHostility/BeyondTheClouds/main/.github/media/header-installation.png" alt="Installation" width="100%" style="image-rendering: pixelated">
 
-Pick the file for your Minecraft version. On Fabric, the 26.1 file also works on 26.1.1 and 26.1.2. On NeoForge it needs Minecraft 26.1.2, because Architectury API needs NeoForge 26.1.2.21 or newer.
+Pick the file for your Minecraft version. The 26.1 file also works on 26.1.1 and 26.1.2.
 
-**Fabric:** install [Fabric Loader](https://fabricmc.net/use/) for your Minecraft version, then put Beyond The Clouds, [Fabric API](https://modrinth.com/mod/fabric-api) and [Architectury API](https://modrinth.com/mod/architectury-api) in your `mods` folder.
+**Fabric:** install [Fabric Loader](https://fabricmc.net/use/) for your Minecraft version, then put Beyond The Clouds and [Fabric API](https://modrinth.com/mod/fabric-api) in your `mods` folder.
 
-**NeoForge:** install [NeoForge](https://neoforged.net/) for your Minecraft version, then put Beyond The Clouds and [Architectury API](https://modrinth.com/mod/architectury-api) in your `mods` folder.
+**NeoForge:** install [NeoForge](https://neoforged.net/) for your Minecraft version, then put Beyond The Clouds in your `mods` folder.
 
 The mod is needed on both the server and the client.
 

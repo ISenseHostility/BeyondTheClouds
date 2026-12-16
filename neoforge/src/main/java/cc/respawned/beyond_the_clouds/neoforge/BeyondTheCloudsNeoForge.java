@@ -1,14 +1,30 @@
 package cc.respawned.beyond_the_clouds.neoforge;
 
 import cc.respawned.beyond_the_clouds.BeyondTheClouds;
+import cc.respawned.beyond_the_clouds.block.ModBlocks;
+import cc.respawned.beyond_the_clouds.item.ModItems;
+import net.minecraft.core.registries.Registries;
+import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
+import net.neoforged.neoforge.registries.RegisterEvent;
 
 @Mod(BeyondTheClouds.MOD_ID)
 public final class BeyondTheCloudsNeoForge {
-    public BeyondTheCloudsNeoForge() {
-        // Run our common setup.
-        // Since Minecraft 26.1 the game picks each block's render layer from its textures, so there is
-        // no client-only setup to do here.
-        BeyondTheClouds.init();
+    // Since Minecraft 26.1 the game picks each block's render layer from its textures, so there is
+    // no client-only setup to do here.
+    public BeyondTheCloudsNeoForge(IEventBus modBus) {
+        modBus.addListener(BeyondTheCloudsNeoForge::register);
+        modBus.addListener(BeyondTheCloudsNeoForge::buildCreativeTab);
+    }
+
+    /** NeoForge posts this once per registry, blocks before items. */
+    private static void register(RegisterEvent event) {
+        event.register(Registries.BLOCK, helper -> ModBlocks.BLOCKS.registerAll(helper::register));
+        event.register(Registries.ITEM, helper -> ModItems.ITEMS.registerAll(helper::register));
+    }
+
+    private static void buildCreativeTab(BuildCreativeModeTabContentsEvent event) {
+        ModItems.creativeTabItems(event.getTabKey()).forEach(event::accept);
     }
 }

@@ -1,13 +1,10 @@
 package cc.respawned.beyond_the_clouds.block;
 
-import cc.respawned.beyond_the_clouds.BeyondTheClouds;
+import cc.respawned.beyond_the_clouds.registry.ModRegistrar;
+import cc.respawned.beyond_the_clouds.registry.RegistryEntry;
 import cc.respawned.beyond_the_clouds.versioned.BlockSounds;
 import cc.respawned.beyond_the_clouds.versioned.PushReactions;
-import dev.architectury.registry.registries.DeferredRegister;
-import dev.architectury.registry.registries.RegistrySupplier;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -16,17 +13,18 @@ import java.util.function.Function;
 import java.util.function.Supplier;
 
 public final class ModBlocks {
-    private static final DeferredRegister<Block> BLOCKS = DeferredRegister.create(BeyondTheClouds.MOD_ID, Registries.BLOCK);
+    /** Every block of the mod. The Fabric and NeoForge entry points register them. */
+    public static final ModRegistrar<Block> BLOCKS = new ModRegistrar<>(Registries.BLOCK);
 
-    public static final RegistrySupplier<FloatberryBushBlock> FLOATBERRY_BUSH = register("floatberry_bush",
+    public static final RegistryEntry<FloatberryBushBlock> FLOATBERRY_BUSH = register("floatberry_bush",
             FloatberryBushBlock::new,
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.SWEET_BERRY_BUSH));
 
-    public static final RegistrySupplier<GaseousVentBlock> GASEOUS_VENT = register("gaseous_vent",
+    public static final RegistryEntry<GaseousVentBlock> GASEOUS_VENT = register("gaseous_vent",
             GaseousVentBlock::new,
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.STONE));
 
-    public static final RegistrySupplier<ActiveGaseousVentBlock> ACTIVE_GASEOUS_VENT = register("active_gaseous_vent",
+    public static final RegistryEntry<ActiveGaseousVentBlock> ACTIVE_GASEOUS_VENT = register("active_gaseous_vent",
             ActiveGaseousVentBlock::new,
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.STONE)
                     .lightLevel(state -> ActiveGaseousVentBlock.LIGHT_LEVEL)
@@ -34,7 +32,7 @@ public final class ModBlocks {
                     // was placed by world generation (which never calls onPlace).
                     .randomTicks());
 
-    public static final RegistrySupplier<UpdraftColumnBlock> UPDRAFT_COLUMN = register("updraft_column",
+    public static final RegistryEntry<UpdraftColumnBlock> UPDRAFT_COLUMN = register("updraft_column",
             UpdraftColumnBlock::new,
             () -> BlockSounds.silent(BlockBehaviour.Properties.of()
                     .noOcclusion()
@@ -47,17 +45,12 @@ public final class ModBlocks {
     private ModBlocks() {
     }
 
-    public static void init() {
-        BLOCKS.register();
-    }
-
     /**
-     * Registers a block, setting its registry id on the properties so the id is only written once.
+     * Declares a block, setting its registry id on the properties so the id is only written once.
      */
-    private static <T extends Block> RegistrySupplier<T> register(String name,
-                                                                 Function<BlockBehaviour.Properties, T> factory,
-                                                                 Supplier<BlockBehaviour.Properties> properties) {
-        Identifier id = BeyondTheClouds.id(name);
-        return BLOCKS.register(id, () -> factory.apply(properties.get().setId(ResourceKey.create(Registries.BLOCK, id))));
+    private static <T extends Block> RegistryEntry<T> register(String name,
+                                                              Function<BlockBehaviour.Properties, T> factory,
+                                                              Supplier<BlockBehaviour.Properties> properties) {
+        return BLOCKS.add(name, key -> factory.apply(properties.get().setId(key)));
     }
 }

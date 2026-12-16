@@ -1,7 +1,5 @@
 package cc.respawned.beyond_the_clouds;
 
-import cc.respawned.beyond_the_clouds.block.ModBlocks;
-import cc.respawned.beyond_the_clouds.item.ModItems;
 import com.mojang.logging.LogUtils;
 import net.minecraft.resources.Identifier;
 import org.slf4j.Logger;
@@ -11,11 +9,6 @@ public final class BeyondTheClouds {
     public static final Logger LOGGER = LogUtils.getLogger();
 
     private BeyondTheClouds() {
-    }
-
-    public static void init() {
-        ModBlocks.init();
-        ModItems.init();
     }
 
     public static Identifier id(String path) {

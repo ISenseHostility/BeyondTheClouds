@@ -24,7 +24,6 @@
     "fabricloader": ">=${fabric_loader}",
     "minecraft": "${minecraft_range}",
     "java": ">=25",
-    "architectury": ">=${architectury}",
     "fabric-api": ">=${fabric_api}"
   }
 }

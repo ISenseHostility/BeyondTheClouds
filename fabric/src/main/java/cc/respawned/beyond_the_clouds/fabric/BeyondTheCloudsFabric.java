@@ -1,16 +1,22 @@
 package cc.respawned.beyond_the_clouds.fabric;
 
-import cc.respawned.beyond_the_clouds.BeyondTheClouds;
+import cc.respawned.beyond_the_clouds.block.ModBlocks;
+import cc.respawned.beyond_the_clouds.item.ModItems;
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 public final class BeyondTheCloudsFabric implements ModInitializer {
     @Override
     public void onInitialize() {
-        // This code runs as soon as Minecraft is in a mod-load-ready state.
-        // However, some things (like resources) may still be uninitialized.
-        // Proceed with mild caution.
+        // Blocks first: the items for blocks look their block up when they are created.
+        ModBlocks.BLOCKS.registerAll((id, block) -> Registry.register(BuiltInRegistries.BLOCK, id, block));
+        ModItems.ITEMS.registerAll((id, item) -> Registry.register(BuiltInRegistries.ITEM, id, item));
 
-        // Run our common setup.
-        BeyondTheClouds.init();
+        for (var tab : ModItems.creativeTabs()) {
+            CreativeModeTabEvents.modifyOutputEvent(tab)
+                    .register(output -> ModItems.creativeTabItems(tab).forEach(output::accept));
+        }
     }
 }
