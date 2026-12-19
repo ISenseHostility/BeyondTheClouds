@@ -1,8 +1,8 @@
 <div align="center" style="text-align: center">
 <img src="https://raw.githubusercontent.com/ISenseHostility/BeyondTheClouds/main/.github/media/banner.png" alt="Beyond The Clouds: floating islands high in the sky" width="100%" style="image-rendering: pixelated">
 <br><br>
-<img src="https://raw.githubusercontent.com/ISenseHostility/BeyondTheClouds/main/.github/media/badge-minecraft.png" alt="Minecraft 26.1 - 26.4" height="22" style="image-rendering: pixelated">
-<img src="https://raw.githubusercontent.com/ISenseHostility/BeyondTheClouds/main/.github/media/badge-loaders.png" alt="Loaders: Fabric and NeoForge" height="22" style="image-rendering: pixelated">
+<img src="https://raw.githubusercontent.com/ISenseHostility/BeyondTheClouds/main/.github/media/badge-minecraft.png" alt="Minecraft 1.20.1 - 26.4" height="22" style="image-rendering: pixelated">
+<img src="https://raw.githubusercontent.com/ISenseHostility/BeyondTheClouds/main/.github/media/badge-loaders.png" alt="Loaders: Fabric, Forge and NeoForge" height="22" style="image-rendering: pixelated">
 <img src="https://raw.githubusercontent.com/ISenseHostility/BeyondTheClouds/main/.github/media/badge-license.png" alt="License: All Rights Reserved" height="22" style="image-rendering: pixelated">
 <br><br>
 <a href="https://modrinth.com/mod/fabric-api"><img src="https://raw.githubusercontent.com/ISenseHostility/BeyondTheClouds/main/.github/media/button-fabric-api.png" alt="Requires Fabric API on Fabric" height="48" style="image-rendering: pixelated"></a>
@@ -20,7 +20,7 @@
 <table>
   <tr>
     <td width="48"><img src="https://raw.githubusercontent.com/ISenseHostility/BeyondTheClouds/main/.github/media/feature-islands.png" alt="" width="32" style="image-rendering: pixelated"></td>
-    <td><b>Floating islands</b><br>Clusters of small and medium islands in six styles: plain, lake, cherry, pale garden, mossy and swamp.</td>
+    <td><b>Floating islands</b><br>Clusters of small and medium islands in six styles: plain, lake, cherry, pale garden, mossy and swamp. Minecraft 1.20.1 and 1.21.1 have no pale garden, so there it's a dark oak island hung with cobwebs.</td>
   </tr>
   <tr>
     <td><img src="https://raw.githubusercontent.com/ISenseHostility/BeyondTheClouds/main/.github/media/feature-vent.png" alt="" width="32" style="image-rendering: pixelated"></td>
@@ -40,7 +40,7 @@
   </tr>
   <tr>
     <td><img src="https://raw.githubusercontent.com/ISenseHostility/BeyondTheClouds/main/.github/media/feature-loaders.png" alt="" width="32" style="image-rendering: pixelated"></td>
-    <td><b>Fabric and NeoForge</b><br>The same content on both loaders, for Minecraft 26.1 to 26.4.</td>
+    <td><b>Fabric, Forge and NeoForge</b><br>The same content on every loader, for Minecraft 1.20.1, 1.21.1, 26.1 and 26.4.</td>
   </tr>
 </table>
 
@@ -68,15 +68,17 @@ Vents need a pickaxe to drop. An active vent drops as a dormant vent, unless the
 - Use a ripe bush to pick 2 or 3 berries. The bush then starts growing again.
 - Bushes slow down anything that walks through them, like sweet berry bushes but without the thorns.
 
-> **Note:** For now, gaseous vents and floatberries are only in the creative inventory, under Natural Blocks and Food & Drinks. They don't have recipes yet, and the islands don't contain them.
+> **Note:** For now, gaseous vents are only in the creative inventory, under Natural Blocks, and have no recipe yet. Floatberries are under Food & Drinks, and you can also brush them out of the suspicious sand on small lake islands.
 
 <img src="https://raw.githubusercontent.com/ISenseHostility/BeyondTheClouds/main/.github/media/header-installation.png" alt="Installation" width="100%" style="image-rendering: pixelated">
 
-Pick the file for your Minecraft version. The 26.1 file also works on 26.1.1 and 26.1.2.
+Pick the file for your Minecraft version: 1.20.1, 1.21.1, 26.1 or 26.4. The 26.1 file also works on 26.1.1 and 26.1.2.
 
 **Fabric:** install [Fabric Loader](https://fabricmc.net/use/) for your Minecraft version, then put Beyond The Clouds and [Fabric API](https://modrinth.com/mod/fabric-api) in your `mods` folder.
 
-**NeoForge:** install [NeoForge](https://neoforged.net/) for your Minecraft version, then put Beyond The Clouds in your `mods` folder.
+**Forge:** install [Forge](https://files.minecraftforge.net/) for your Minecraft version, then put Beyond The Clouds in your `mods` folder.
+
+**NeoForge:** install [NeoForge](https://neoforged.net/) for your Minecraft version, then put Beyond The Clouds in your `mods` folder. On Minecraft 1.20.1, use the Forge file: NeoForge for 1.20.1 runs it.
 
 The mod is needed on both the server and the client.
 

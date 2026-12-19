@@ -1,6 +1,26 @@
 # Changelog
 
-Each release takes its notes from the section below whose `## ` heading lists the version being published. A jar's version is its Minecraft version followed by `mod_patch` from `gradle.properties`, so one section can cover every Minecraft version, e.g. `## 26.1.0, 26.2.0, 26.3.0, 26.4.0`. Add a new section at the top before you publish.
+Each release takes its notes from the section below whose `## ` heading lists the version being published. A jar's version is its Minecraft version without the leading `1.`, followed by `mod_patch` from `gradle.properties`, so one section can cover every Minecraft version, e.g. `## 20.1.1, 21.1.1, 26.1.1, 26.4.1`. Add a new section at the top before you publish.
+
+## 20.1.1, 21.1.1, 26.1.1, 26.4.1
+
+### Added
+- Minecraft 1.20.1 and 1.21.1. Each Minecraft version has its own download: 20.1.1 is for 1.20.1, 21.1.1 for 1.21.1, 26.1.1 for 26.1 to 26.1.2 and 26.4.1 for 26.4.
+- Forge, on every Minecraft version. On 1.20.1, NeoForge runs the Forge jar.
+- On 1.20.1 and 1.21.1, blocks those versions don't have are swapped for look-alikes: the pale garden island becomes a dark oak island with podzol, moss carpets, brown mushrooms and cobwebs, the cherry island's trunk is cherry wood, bushes are ferns and wildflowers are dandelions and oxeye daisies.
+- The suspicious sand on small lake islands now has loot: brushing it can give floatberries, feathers, clay, gold nuggets, an emerald or a phantom membrane. Data packs can change it in the loot table `beyond_the_clouds:archaeology/floating_island`.
+- The entity types updrafts don't lift (dropped items, experience orbs and falling blocks) are listed in the entity type tag `beyond_the_clouds:not_lifted_by_updrafts`, so data packs can change them.
+
+### Fixed
+- Leaves on the medium swamp island and the small pale island decayed after the island generated.
+- Water flowed out of the ponds on the medium swamp, small cherry and small lake islands through gaps in their sides.
+- Red mushrooms on the medium swamp island broke as soon as a block next to them changed. They now grow on podzol.
+- Island clusters could reach down below the clouds, to about Y 150. They now stay between about Y 190 and Y 310, so each cluster has fewer islands than before.
+- Updrafts carried dropped items and experience orbs up and off the island, and pushed players who were flying.
+
+### Changed
+- Minecraft 26.2 and 26.3 are no longer updated. Versions 26.2.0 and 26.3.0 stay available for them.
+- The jars for 1.20.1 need Java 17, those for 1.21.1 Java 21 and those for 26.1 and 26.4 Java 25, the same as Minecraft itself.
 
 ## 26.1.0, 26.2.0, 26.3.0, 26.4.0
 

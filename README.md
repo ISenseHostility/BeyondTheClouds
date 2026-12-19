@@ -3,8 +3,8 @@
 <p><img src=".github/media/banner.png" alt="Beyond The Clouds: floating islands high in the sky" width="100%"></p>
 
 <p>
-<img src=".github/media/badge-minecraft.png" alt="Minecraft 26.1 - 26.4" height="22">
-<img src=".github/media/badge-loaders.png" alt="Loaders: Fabric and NeoForge" height="22">
+<img src=".github/media/badge-minecraft.png" alt="Minecraft 1.20.1 - 26.4" height="22">
+<img src=".github/media/badge-loaders.png" alt="Loaders: Fabric, Forge and NeoForge" height="22">
 <a href="LICENSE.txt"><img src=".github/media/badge-license.png" alt="License: All Rights Reserved" height="22"></a>
 </p>
 
@@ -15,6 +15,7 @@
 
 <p>
 <a href="https://fabricmc.net/"><img src=".github/media/button-fabric.png" alt="Runs on Fabric" height="48"></a>
+<a href="https://files.minecraftforge.net/"><img src=".github/media/button-forge.png" alt="Runs on Forge" height="48"></a>
 <a href="https://neoforged.net/"><img src=".github/media/button-neoforge.png" alt="Runs on NeoForge" height="48"></a>
 </p>
 
@@ -29,7 +30,7 @@
 
 **Beyond The Clouds** makes the sky worth exploring. Clusters of floating islands drift high above the overworld, each with its own small biome. Gaseous vents push columns of rising air into the sky, and floatberries let you float up for a closer look.
 
-The mod runs on Fabric and NeoForge from a single codebase. Apart from Fabric API on Fabric, it needs no other mods.
+The mod runs on Fabric, Forge and NeoForge from a single codebase. Apart from Fabric API on Fabric, it needs no other mods.
 
 <a id="features"></a>
 <img src=".github/media/header-features.png" alt="Features" width="100%">
@@ -37,7 +38,7 @@ The mod runs on Fabric and NeoForge from a single codebase. Apart from Fabric AP
 <table>
   <tr>
     <td width="48" align="center"><img src=".github/media/feature-islands.png" alt="" width="32"></td>
-    <td><b>Floating islands</b><br>Clusters of small and medium islands in six styles: plain, lake, cherry, pale garden, mossy and swamp.</td>
+    <td><b>Floating islands</b><br>Clusters of small and medium islands in six styles: plain, lake, cherry, pale garden, mossy and swamp. Minecraft 1.20.1 and 1.21.1 have no pale garden, so there it's a dark oak island hung with cobwebs.</td>
   </tr>
   <tr>
     <td align="center"><img src=".github/media/feature-vent.png" alt="" width="32"></td>
@@ -57,7 +58,7 @@ The mod runs on Fabric and NeoForge from a single codebase. Apart from Fabric AP
   </tr>
   <tr>
     <td align="center"><img src=".github/media/feature-loaders.png" alt="" width="32"></td>
-    <td><b>Fabric and NeoForge</b><br>The same content on both loaders, for Minecraft 26.1 to 26.4.</td>
+    <td><b>Fabric, Forge and NeoForge</b><br>The same content on every loader, for Minecraft 1.20.1, 1.21.1, 26.1 and 26.4.</td>
   </tr>
 </table>
 
@@ -87,19 +88,21 @@ Vents need a pickaxe to drop. An active vent drops as a dormant vent, unless the
 - Bushes slow down anything that walks through them, like sweet berry bushes but without the thorns.
 
 > [!NOTE]
-> For now, gaseous vents and floatberries are only in the creative inventory, under Natural Blocks and Food & Drinks. They don't have recipes yet, and the islands don't contain them.
+> For now, gaseous vents are only in the creative inventory, under Natural Blocks, and have no recipe yet. Floatberries are under Food & Drinks, and you can also brush them out of the suspicious sand on small lake islands.
 
 <a id="installation"></a>
 <img src=".github/media/header-installation.png" alt="Installation" width="100%">
 
 Pick the download for your Minecraft version. Each one needs these versions, or newer:
 
-| Minecraft            | Download | Fabric Loader | Fabric API | NeoForge |
-|----------------------|----------|---------------|------------|----------|
-| 26.1, 26.1.1, 26.1.2 | `26.1.x` | 0.18.5        | 0.145.1    | 26.1     |
-| 26.2                 | `26.2.x` | 0.19.5        | 0.161.2    | 26.2     |
-| 26.3                 | `26.3.x` | 0.19.5        | 0.169.4    | 26.3     |
-| 26.4                 | `26.4.x` | 0.20.0        | 0.169.4    | 26.4     |
+| Minecraft            | Download | Fabric Loader | Fabric API | Forge | NeoForge                 |
+|----------------------|----------|---------------|------------|-------|--------------------------|
+| 1.20.1               | `20.1.x` | 0.16.14       | 0.92.13    | 47    | 47.1, with the Forge jar |
+| 1.21.1               | `21.1.x` | 0.16.14       | 0.116.19   | 52    | 21.1                     |
+| 26.1, 26.1.1, 26.1.2 | `26.1.x` | 0.18.5        | 0.145.1    | 62    | 26.1                     |
+| 26.4                 | `26.4.x` | 0.20.0        | 0.169.4    | 67    | 26.4                     |
+
+Minecraft 26.2 and 26.3 aren't updated any more. Versions 26.2.0 and 26.3.0 stay available for them.
 
 **Fabric**
 
@@ -108,23 +111,30 @@ Pick the download for your Minecraft version. Each one needs these versions, or 
    - Beyond The Clouds, from [Modrinth](https://modrinth.com/mod/beyond-the-clouds-mod) or [CurseForge](https://www.curseforge.com/minecraft/mc-mods/beyond-the-clouds)
    - [Fabric API](https://modrinth.com/mod/fabric-api)
 
+**Forge**
+
+1. Install [Forge](https://files.minecraftforge.net/) for your Minecraft version.
+2. Put Beyond The Clouds, from [Modrinth](https://modrinth.com/mod/beyond-the-clouds-mod) or [CurseForge](https://www.curseforge.com/minecraft/mc-mods/beyond-the-clouds), in your `mods` folder.
+
 **NeoForge**
 
 1. Install [NeoForge](https://neoforged.net/) for your Minecraft version.
-2. Put Beyond The Clouds, from [Modrinth](https://modrinth.com/mod/beyond-the-clouds-mod) or [CurseForge](https://www.curseforge.com/minecraft/mc-mods/beyond-the-clouds), in your `mods` folder.
+2. Put Beyond The Clouds, from [Modrinth](https://modrinth.com/mod/beyond-the-clouds-mod) or [CurseForge](https://www.curseforge.com/minecraft/mc-mods/beyond-the-clouds), in your `mods` folder. On Minecraft 1.20.1, NeoForge uses the Forge jar.
 
 The mod is needed on both the server and the client.
 
 <a id="building"></a>
 <img src=".github/media/header-building.png" alt="Building" width="100%">
 
-You'll need JDK 25. Each build targets one Minecraft version, picked with `-Pmc` (`26.1`, `26.2`, `26.3` or `26.4`; `mc` in `gradle.properties` is the default):
+You'll need JDK 25 to build. Each build targets one Minecraft version, picked with `-Pmc` (`1.20.1`, `1.21.1`, `26.1` or `26.4`; `mc` in `gradle.properties` is the default):
 
 ```bash
 ./gradlew build -Pmc=26.1
 ```
 
-The jars are written to `fabric/build/<mc>/libs/` and `neoforge/build/<mc>/libs/`. Use the jar without a classifier, not `-sources` or `-dev`. The `26.1` build is the one for 26.1, 26.1.1 and 26.1.2.
+The jars are written to `fabric/build/<mc>/libs/`, `forge/build/<mc>/libs/` and `neoforge/build/<mc>/libs/`. Use the jar without a classifier, not `-sources`, `-dev` or `-dev-shadow`. The `26.1` build is the one for 26.1, 26.1.1 and 26.1.2. There is no NeoForge build for 1.20.1: NeoForge for 1.20.1 is a fork of Forge and runs the Forge jar.
+
+The jars for 1.20.1 are compiled for Java 17 and the jars for 1.21.1 for Java 21, like those Minecraft versions. Their development runs use Java 21, which Gradle looks for among your installed JDKs.
 
 To start a development client:
 
@@ -136,31 +146,47 @@ To start a development client:
 ./gradlew :neoforge:runClient -Pmc=26.4
 ```
 
+```bash
+./gradlew :forge:runClient -Pmc=1.20.1
+```
+
+Forge's development runs only start for 1.20.1. From 1.21.1 on, Forge's bootstrap loads `common` a second time, next to the copy Architectury hands it, and stops on the duplicate packages. For those versions, test with the Fabric or NeoForge runs, or put the built Forge jar in a Forge installation.
+
 | Module     | Contents                                                                        |
 |------------|---------------------------------------------------------------------------------|
 | `common`   | All gameplay code, assets and data (blocks, items, worldgen, loot tables, tags) |
 | `fabric`   | Fabric entry point: registers the blocks and items, and fills the creative tabs |
+| `forge`    | Forge entry point: the same, through Forge's events                             |
 | `neoforge` | NeoForge entry point: the same, through NeoForge's events                       |
 
 The build uses [Architectury](https://docs.architectury.dev/)'s Gradle plugins to share `common` between the loaders. The mod itself doesn't use Architectury API: `common` declares its blocks and items in a `ModRegistrar`, and each entry point registers them.
 
 ### Versions
 
-Each Minecraft target has a file in [`versions/`](versions) with its Minecraft, Fabric Loader, Fabric API and NeoForge versions, and the Minecraft versions its jars are published for.
+Each Minecraft target has a file in [`versions/`](versions) with its Minecraft, Java, Fabric Loader, Fabric API, Forge and NeoForge versions, the loaders it's built for, and the Minecraft versions its jars are published for.
 
 Most code is shared by every target. Where Minecraft changed, the code that differs lives in folders next to `src/main`:
 
 - `src/before-<version>/` is used by targets older than that version.
 - `src/since-<version>/` is used by that version and newer ones.
+- `src/since-<version>-before-<version>/` is used from the first version up to, but not including, the second.
 
-For example, `common/src/before-26.3/` and `common/src/since-26.3/` each hold their own `ModBlock` class, and the loot tables in the format of their Minecraft versions. Both folders define the same classes, so the rest of the code doesn't need to know which one it gets.
+For example, `ModBlock` has a version for each span of Minecraft versions that needs one: in `common/src/before-1.21/`, `since-1.21-before-26.1/`, `since-26.1-before-26.3/` and `since-26.3/`. The folders define the same classes, so the rest of the code doesn't need to know which one it gets. The same goes for data: loot tables are in the format of their Minecraft versions.
+
+`common` always uses the folder names of Minecraft 1.21 and newer (`structure`, `loot_table`, `tags/block`). For 1.20.1 the build renames them to the older plural names.
+
+The islands are built in Minecraft 26.x and saved in `common/src/since-26.1/`. The copies for 1.20.1 and 1.21.1 in `common/src/before-26.1/` are made by [`tools/legacy_islands.py`](tools/legacy_islands.py), which swaps the blocks those versions don't have for look-alikes. Run it from the repository root after changing an island:
+
+```bash
+python3 tools/legacy_islands.py
+```
 
 To add a new Minecraft version, copy the newest file in `versions/`, update its versions, and build with `-Pmc=<new version>`.
 
 ### Publishing a release
 
-1. Raise `mod_patch` in `gradle.properties`. Each jar's version is `<Minecraft target>.<mod_patch>`, for example `26.4.1`.
-2. Add a section with the release notes to [`CHANGELOG.md`](CHANGELOG.md). Its heading lists every version it covers, for example `## 26.1.1, 26.2.1, 26.3.1, 26.4.1`.
+1. Raise `mod_patch` in `gradle.properties`. Each jar's version is the Minecraft target without its leading `1.`, then `mod_patch`: for example `20.1.1` for 1.20.1 and `26.4.1` for 26.4.
+2. Add a section with the release notes to [`CHANGELOG.md`](CHANGELOG.md). Its heading lists every version it covers, for example `## 20.1.1, 21.1.1, 26.1.1, 26.4.1`.
 3. In the Actions tab, run the **Publish** workflow. Pick one Minecraft target, or `all`. It builds the jars for each target and checks the whole release with a dry run. Then it uploads the jars to Modrinth and CurseForge.
 
 The workflow needs two repository secrets: `MODRINTH_TOKEN` and `CURSEFORGE_TOKEN`. To check a release locally without uploading anything, run:
