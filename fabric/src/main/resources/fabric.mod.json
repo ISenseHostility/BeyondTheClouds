@@ -18,12 +18,12 @@
   "entrypoints": {
     "main": [
       "cc.respawned.beyond_the_clouds.fabric.BeyondTheCloudsFabric"
-    ]
+    ]${client_entrypoint}
   },
   "depends": {
     "fabricloader": ">=${fabric_loader}",
     "minecraft": "${minecraft_range}",
-    "java": ">=25",
+    "java": ">=${java_version}",
     "fabric-api": ">=${fabric_api}"
   }
 }

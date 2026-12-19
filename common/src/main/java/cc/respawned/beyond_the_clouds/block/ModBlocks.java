@@ -2,6 +2,7 @@ package cc.respawned.beyond_the_clouds.block;
 
 import cc.respawned.beyond_the_clouds.registry.ModRegistrar;
 import cc.respawned.beyond_the_clouds.registry.RegistryEntry;
+import cc.respawned.beyond_the_clouds.versioned.BlockProperties;
 import cc.respawned.beyond_the_clouds.versioned.BlockSounds;
 import cc.respawned.beyond_the_clouds.versioned.PushReactions;
 import net.minecraft.core.registries.Registries;
@@ -18,15 +19,15 @@ public final class ModBlocks {
 
     public static final RegistryEntry<FloatberryBushBlock> FLOATBERRY_BUSH = register("floatberry_bush",
             FloatberryBushBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.SWEET_BERRY_BUSH));
+            () -> BlockProperties.copy(Blocks.SWEET_BERRY_BUSH));
 
     public static final RegistryEntry<GaseousVentBlock> GASEOUS_VENT = register("gaseous_vent",
             GaseousVentBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.STONE));
+            () -> BlockProperties.copy(Blocks.STONE));
 
     public static final RegistryEntry<ActiveGaseousVentBlock> ACTIVE_GASEOUS_VENT = register("active_gaseous_vent",
             ActiveGaseousVentBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.STONE)
+            () -> BlockProperties.copy(Blocks.STONE)
                     .lightLevel(state -> ActiveGaseousVentBlock.LIGHT_LEVEL)
                     // Random ticks let a vent repair its updraft, and start one when the vent
                     // was placed by world generation (which never calls onPlace).
@@ -34,13 +35,16 @@ public final class ModBlocks {
 
     public static final RegistryEntry<UpdraftColumnBlock> UPDRAFT_COLUMN = register("updraft_column",
             UpdraftColumnBlock::new,
-            () -> BlockSounds.silent(BlockBehaviour.Properties.of()
-                    .noOcclusion()
-                    .noLootTable()
-                    .noTerrainParticles()
-                    .noCollision()
-                    .replaceable()
-                    .pushReaction(PushReactions.BREAK)));
+            () -> {
+                BlockBehaviour.Properties properties = BlockBehaviour.Properties.of()
+                        .noOcclusion()
+                        .noLootTable()
+                        .replaceable()
+                        .pushReaction(PushReactions.BREAK);
+                BlockProperties.noTerrainParticles(properties);
+                BlockProperties.noCollision(properties);
+                return BlockSounds.silent(properties);
+            });
 
     private ModBlocks() {
     }
@@ -51,6 +55,6 @@ public final class ModBlocks {
     private static <T extends Block> RegistryEntry<T> register(String name,
                                                               Function<BlockBehaviour.Properties, T> factory,
                                                               Supplier<BlockBehaviour.Properties> properties) {
-        return BLOCKS.add(name, key -> factory.apply(properties.get().setId(key)));
+        return BLOCKS.add(name, key -> factory.apply(BlockProperties.withId(properties.get(), key)));
     }
 }

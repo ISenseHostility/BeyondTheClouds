@@ -1,7 +1,6 @@
 package cc.respawned.beyond_the_clouds;
 
 import com.mojang.logging.LogUtils;
-import net.minecraft.resources.Identifier;
 import org.slf4j.Logger;
 
 public final class BeyondTheClouds {
@@ -9,9 +8,5 @@ public final class BeyondTheClouds {
     public static final Logger LOGGER = LogUtils.getLogger();
 
     private BeyondTheClouds() {
-    }
-
-    public static Identifier id(String path) {
-        return Identifier.fromNamespaceAndPath(MOD_ID, path);
     }
 }

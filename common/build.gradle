@@ -1,10 +1,30 @@
 architectury {
-    common rootProject.enabled_platforms.split(',')
+    common rootProject.loaders
 }
 
 dependencies {
     // We depend on Fabric Loader here to use the Fabric @Environment annotations,
     // which get remapped to the correct annotations on each platform.
     // Do NOT use other classes from Fabric Loader.
-    implementation "net.fabricmc:fabric-loader:$rootProject.fabric_loader_version"
+    add(rootProject.modImplementation, "net.fabricmc:fabric-loader:$rootProject.fabric_loader_version")
+}
+
+if (!rootProject.isAtLeast('1.21')) {
+    // Minecraft 1.21 gave these data pack folders singular names. Older versions read the plural ones.
+    def plural = [
+            'structure'       : 'structures',
+            'loot_table'      : 'loot_tables',
+            'tags/block'      : 'tags/blocks',
+            'tags/item'       : 'tags/items',
+            'tags/entity_type': 'tags/entity_types',
+    ]
+    processResources {
+        includeEmptyDirs = false
+        eachFile { FileCopyDetails file ->
+            def folder = file.path =~ /^(data\/[^\/]+\/)(structure|loot_table|tags\/block|tags\/item|tags\/entity_type)(\/.*)$/
+            if (folder.matches()) {
+                file.path = folder.group(1) + plural[folder.group(2)] + folder.group(3)
+            }
+        }
+    }
 }

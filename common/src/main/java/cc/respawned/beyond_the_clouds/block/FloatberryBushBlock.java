@@ -1,8 +1,9 @@
 package cc.respawned.beyond_the_clouds.block;
 
-import cc.respawned.beyond_the_clouds.BeyondTheClouds;
 import cc.respawned.beyond_the_clouds.item.ModItems;
 import cc.respawned.beyond_the_clouds.versioned.BonemealableBushBlock;
+import cc.respawned.beyond_the_clouds.versioned.EntityTags;
+import cc.respawned.beyond_the_clouds.versioned.Ids;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -14,7 +15,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.InsideBlockEffectApplier;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -34,7 +34,7 @@ public class FloatberryBushBlock extends BonemealableBushBlock<FloatberryBushBlo
     public static final IntegerProperty AGE = BlockStateProperties.AGE_1;
     /** Mobs that walk through floatberry bushes without being slowed down, like foxes and bees in sweet berry bushes. */
     public static final TagKey<EntityType<?>> NOT_SLOWED_BY = TagKey.create(Registries.ENTITY_TYPE,
-            BeyondTheClouds.id("not_slowed_by_floatberry_bushes"));
+            Ids.mod("not_slowed_by_floatberry_bushes"));
 
     public FloatberryBushBlock(Block.Properties properties) {
         super(properties, FloatberryBushBlock::new);
@@ -57,22 +57,23 @@ public class FloatberryBushBlock extends BonemealableBushBlock<FloatberryBushBlo
     }
 
     @Override
-    public void entityInside(BlockState blockState, Level level, BlockPos blockPos, Entity entity, InsideBlockEffectApplier insideBlockEffectApplier, boolean isPrecise) {
+    public void onEntityInside(BlockState blockState, Level level, BlockPos blockPos, Entity entity) {
         // todo add drift ray
-        if (entity instanceof LivingEntity && !entity.is(NOT_SLOWED_BY)) {
+        if (entity instanceof LivingEntity && !EntityTags.is(entity, NOT_SLOWED_BY)) {
             entity.makeStuckInBlock(blockState, new Vec3(0.800000011920929, 0.75, 0.800000011920929));
         }
     }
 
     @Override
-    public InteractionResult useItemOn(ItemStack itemStack, BlockState blockState, Level level, BlockPos blockPos, Player player, InteractionHand interactionHand, BlockHitResult blockHitResult) {
+    public InteractionResult onUseWithItem(ItemStack itemStack, BlockState blockState, Level level, BlockPos blockPos, Player player, InteractionHand interactionHand, BlockHitResult blockHitResult) {
         int i = blockState.getValue(AGE);
         boolean bl = i == 1;
-        return !bl && itemStack.is(Items.BONE_MEAL) ? InteractionResult.PASS : super.useItemOn(itemStack, blockState, level, blockPos, player, interactionHand, blockHitResult);
+        // Bone meal on an unripe bush: let the bone meal grow it instead of trying to pick berries.
+        return !bl && itemStack.is(Items.BONE_MEAL) ? InteractionResult.PASS : null;
     }
 
     @Override
-    public InteractionResult useWithoutItem(BlockState blockState, Level level, BlockPos blockPos, Player player, BlockHitResult blockHitResult) {
+    public InteractionResult onUseWithoutItem(BlockState blockState, Level level, BlockPos blockPos, Player player, BlockHitResult blockHitResult) {
         int i = blockState.getValue(AGE);
         boolean bl = i == 1;
         if (i > 0) {
@@ -84,7 +85,7 @@ public class FloatberryBushBlock extends BonemealableBushBlock<FloatberryBushBlo
             level.gameEvent(GameEvent.BLOCK_CHANGE, blockPos, GameEvent.Context.of(player, blockState2));
             return InteractionResult.SUCCESS;
         } else {
-            return super.useWithoutItem(blockState, level, blockPos, player, blockHitResult);
+            return InteractionResult.PASS;
         }
     }
 

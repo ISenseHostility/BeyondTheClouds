@@ -11,8 +11,8 @@ import net.neoforged.neoforge.registries.RegisterEvent;
 
 @Mod(BeyondTheClouds.MOD_ID)
 public final class BeyondTheCloudsNeoForge {
-    // Since Minecraft 26.1 the game picks each block's render layer from its textures, so there is
-    // no client-only setup to do here.
+    // Since Minecraft 26.1 the game picks each block's render layer from its textures; before that, NeoForge
+    // reads it from the block models' render_type. Either way there is no client-only setup to do here.
     public BeyondTheCloudsNeoForge(IEventBus modBus) {
         modBus.addListener(BeyondTheCloudsNeoForge::register);
         modBus.addListener(BeyondTheCloudsNeoForge::buildCreativeTab);

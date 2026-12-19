@@ -1,5 +1,6 @@
 package cc.respawned.beyond_the_clouds.block;
 
+import cc.respawned.beyond_the_clouds.versioned.ItemSupport;
 import cc.respawned.beyond_the_clouds.versioned.ModBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvent;
@@ -28,9 +29,9 @@ public class GaseousVentBlock extends ModBlock<GaseousVentBlock> {
     }
 
     @Override
-    protected InteractionResult useItemOn(ItemStack itemStack, BlockState blockState, Level level, BlockPos blockPos, Player player, InteractionHand interactionHand, BlockHitResult blockHitResult) {
+    public InteractionResult onUseWithItem(ItemStack itemStack, BlockState blockState, Level level, BlockPos blockPos, Player player, InteractionHand interactionHand, BlockHitResult blockHitResult) {
         if (!itemStack.is(ItemTags.CREEPER_IGNITERS)) {
-            return super.useItemOn(itemStack, blockState, level, blockPos, player, interactionHand, blockHitResult);
+            return null;
         }
 
         if (!level.isClientSide()) {
@@ -41,11 +42,7 @@ public class GaseousVentBlock extends ModBlock<GaseousVentBlock> {
             level.gameEvent(player, GameEvent.BLOCK_CHANGE, blockPos);
 
             // Flint and steel wears down; fire charges are used up. Both respect creative mode.
-            if (itemStack.isDamageableItem()) {
-                itemStack.hurtAndBreak(1, player, interactionHand);
-            } else {
-                itemStack.consume(1, player);
-            }
+            ItemSupport.useUp(itemStack, player, interactionHand);
         }
 
         return InteractionResult.SUCCESS;

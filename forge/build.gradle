@@ -1,0 +1,27 @@
+dependencies {
+    forge "net.minecraftforge:forge:$rootProject.minecraft_version-$rootProject.forge_version"
+}
+
+// Forge only loads a mod's data and assets when its jar has a pack.mcmeta (Fabric and NeoForge make one
+// themselves). Its format fields follow the target: a single pack_format before 1.21.9, min_format and
+// max_format after.
+def packFormat = rootProject.data_pack_format.tokenize('.')*.toInteger()
+def packFormatFields = rootProject.isAtLeast('1.21.9')
+        ? """"min_format": ${packFormat.size() > 1 ? "[${packFormat.join(', ')}]" : packFormat[0]},
+    "max_format": ${packFormat[0]}"""
+        : """"pack_format": ${packFormat[0]}"""
+
+processResources {
+    // Read the values while configuring; touching `project` while the task runs is deprecated.
+    def metadata = [
+            version           : project.version,
+            forge_range       : rootProject.forge_range,
+            minecraft_range   : rootProject.forge_minecraft_range,
+            pack_format_fields: packFormatFields,
+    ]
+    inputs.properties metadata
+
+    filesMatching(['META-INF/mods.toml', 'pack.mcmeta']) {
+        expand metadata
+    }
+}

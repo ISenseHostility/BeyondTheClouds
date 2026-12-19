@@ -1,0 +1,6 @@
+{
+  "pack": {
+    "description": "Beyond The Clouds resources",
+    ${pack_format_fields}
+  }
+}

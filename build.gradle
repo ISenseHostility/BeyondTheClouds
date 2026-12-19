@@ -1,7 +1,9 @@
 import me.modmuss50.mpp.ReleaseType
 
 plugins {
-    // Minecraft 26.1 and newer are not obfuscated, so Loom is set up without remapping.
+    // Minecraft 26.1 and newer are not obfuscated, so Loom is set up without remapping for them. Older versions
+    // are built against Mojang's mappings and remapped to the obfuscated names when the jar is made.
+    id 'dev.architectury.loom' version '1.17-SNAPSHOT' apply false
     id 'dev.architectury.loom-no-remap' version '1.17-SNAPSHOT' apply false
     id 'architectury-plugin' version '3.5-SNAPSHOT'
     id 'com.gradleup.shadow' version '9.6.1' apply false
@@ -10,7 +12,7 @@ plugins {
 
 // ---------------------------------------------------------------- Minecraft target
 // One branch builds every supported Minecraft version. `mc` (gradle.properties, or -Pmc=26.1 on the
-// command line) names a file in versions/ that holds the versions of Minecraft, the loaders and the
+// command line) names a file in versions/ that holds the versions of Minecraft, Java, the loaders and the
 // dependencies for that target. A property given on the command line wins over the file.
 
 def mcTarget = providers.gradleProperty('mc').get()
@@ -27,11 +29,13 @@ targetProperties.each { key, value ->
     }
 }
 if (!project.hasProperty('mod_version')) {
-    ext.mod_version = "${mcTarget}.${project.mod_patch}"
+    // The jar's version is the Minecraft version without the leading "1.", then mod_patch: 20.1.1 for
+    // Minecraft 1.20.1, 26.4.1 for 26.4.
+    ext.mod_version = "${mcTarget.replaceFirst(/^1\./, '')}.${project.mod_patch}"
 }
 
-/** Compares two Minecraft versions such as 26.1 and 26.1.2 by their numbers. */
-def compareVersions = { String a, String b ->
+/** Compares two Minecraft versions such as 1.20.1, 26.1 and 26.1.2 by their numbers. */
+ext.compareVersions = { String a, String b ->
     def x = a.tokenize('.')*.toInteger()
     def y = b.tokenize('.')*.toInteger()
     for (int i = 0; i < Math.max(x.size(), y.size()); i++) {
@@ -43,6 +47,16 @@ def compareVersions = { String a, String b ->
     return 0
 }
 
+/** Whether the target is the given Minecraft version or newer. */
+ext.isAtLeast = { String version -> compareVersions(project.minecraft_version, version) >= 0 }
+
+// Minecraft 26.1 was the first version Mojang shipped without obfuscation.
+ext.obfuscated = !isAtLeast('26.1')
+// Mods and loaders have to be remapped to Mojang's names when the game is obfuscated.
+ext.modImplementation = obfuscated ? 'modImplementation' : 'implementation'
+ext.loaders = project.loaders.split(',')*.trim()
+ext.javaVersion = project.java_version as int
+
 architectury {
     minecraft = project.minecraft_version
 }
@@ -53,7 +67,12 @@ allprojects {
 }
 
 subprojects {
-    apply plugin: 'dev.architectury.loom-no-remap'
+    // Every Minecraft target gets its own build and run folders. Switching targets keeps the other
+    // builds, and a development world is never opened in an older version than it was saved in.
+    // The build folder is set before Loom is applied, which reads it when it sets up Forge's runs.
+    layout.buildDirectory = layout.projectDirectory.dir("build/$mcTarget")
+
+    apply plugin: rootProject.obfuscated ? 'dev.architectury.loom' : 'dev.architectury.loom-no-remap'
     apply plugin: 'architectury-plugin'
     apply plugin: 'maven-publish'
 
@@ -63,40 +82,32 @@ subprojects {
     }
 
     // Code and resources that differ between Minecraft versions live next to src/main, in folders named
-    // before-<version> (used when building for an older Minecraft) and since-<version> (that version and newer).
-    // For example common/src/since-26.3/java is compiled for 26.3 and 26.4, but not for 26.1 or 26.2.
+    // before-<version> (used when building for an older Minecraft), since-<version> (that version and newer)
+    // and since-<version>-before-<version> (from the first version up to, not including, the second).
+    // For example common/src/since-1.21-before-26.1/java is compiled for 1.21.1 only.
     sourceSets.main {
         (project.file('src').listFiles() ?: []).findAll { it.isDirectory() }.sort().each { File dir ->
-            def range = dir.name =~ /^(before|since)-(\d+(?:\.\d+)*)$/
-            if (range.matches()) {
-                int c = compareVersions(mcTarget, range.group(2))
-                if (range.group(1) == 'before' ? c < 0 : c >= 0) {
-                    java.srcDir(new File(dir, 'java'))
-                    resources.srcDir(new File(dir, 'resources'))
-                }
+            def range = dir.name =~ /^(?:since-(\d+(?:\.\d+)*))?-?(?:before-(\d+(?:\.\d+)*))?$/
+            if (range.matches() && (range.group(1) || range.group(2))
+                    && (!range.group(1) || rootProject.isAtLeast(range.group(1)))
+                    && (!range.group(2) || !rootProject.isAtLeast(range.group(2)))) {
+                java.srcDir(new File(dir, 'java'))
+                resources.srcDir(new File(dir, 'resources'))
             }
         }
     }
 
-    // Every Minecraft target gets its own build and run folders. Switching targets keeps the other
-    // builds, and a development world is never opened in an older version than it was saved in.
-    layout.buildDirectory = layout.projectDirectory.dir("build/$mcTarget")
     loom {
         runs.configureEach {
             runDir "run/$mcTarget"
         }
     }
 
-    repositories {
-        // Add repositories to retrieve artifacts from in here.
-        // You should only use this when depending on other mods because
-        // Loom adds the essential maven repositories to download Minecraft and libraries from automatically.
-        // See https://docs.gradle.org/current/userguide/declaring_repositories.html
-        // for more information about repositories.
-    }
-
     dependencies {
         minecraft "com.mojang:minecraft:$rootProject.minecraft_version"
+        if (rootProject.obfuscated) {
+            mappings loom.officialMojangMappings()
+        }
     }
 
     java {
@@ -104,13 +115,22 @@ subprojects {
         // If you remove this line, sources will not be generated.
         withSourcesJar()
 
-        sourceCompatibility = JavaVersion.VERSION_25
-        targetCompatibility = JavaVersion.VERSION_25
+        sourceCompatibility = JavaVersion.toVersion(rootProject.javaVersion)
+        targetCompatibility = JavaVersion.toVersion(rootProject.javaVersion)
     }
 
     tasks.withType(JavaCompile).configureEach {
         it.options.encoding = 'UTF-8'
-        it.options.release = 25
+        it.options.release = rootProject.javaVersion
+    }
+
+    // The development game runs on the Java its Minecraft version ships with (run_java_version can raise it),
+    // found among the installed JDKs.
+    def runJava = (rootProject.findProperty('run_java_version') ?: rootProject.javaVersion) as int
+    tasks.withType(JavaExec).configureEach {
+        javaLauncher = javaToolchains.launcherFor {
+            languageVersion = JavaLanguageVersion.of(runJava)
+        }
     }
 
     // Configure Maven publishing.
@@ -121,29 +141,98 @@ subprojects {
                 from components.java
             }
         }
+    }
+}
 
-        // See https://docs.gradle.org/current/userguide/publishing_maven.html for information on how to set up publishing.
-        repositories {
-            // Add repositories to publish to here.
-            // Notice: This block does NOT have the same function as the block in the top level.
-            // The repositories here will be used for publishing your artifact, not for
-            // retrieving dependencies.
+// ---------------------------------------------------------------- loader projects
+// The Fabric, Forge and NeoForge projects each bundle the common code into a jar of their own.
+
+def platformNames = [fabric: 'Fabric', forge: 'Forge', neoforge: 'NeoForge']
+
+configure(subprojects.findAll { platformNames.containsKey(it.name) }) {
+    apply plugin: 'com.gradleup.shadow'
+
+    def platform = platformNames[project.name]
+    architectury {
+        platformSetupLoomIde()
+        switch (project.name) {
+            case 'fabric': fabric(); break
+            case 'forge': forge(); break
+            case 'neoforge': neoForge(); break
+        }
+    }
+
+    configurations {
+        common {
+            canBeResolved = true
+            canBeConsumed = false
+        }
+        compileClasspath.extendsFrom common
+        runtimeClasspath.extendsFrom common
+        named("development$platform") { extendsFrom common }
+
+        // Files in this configuration will be bundled into your mod using the Shadow plugin.
+        // Don't use the `shadow` configuration from the plugin itself as it's meant for excluding files.
+        shadowBundle {
+            canBeResolved = true
+            canBeConsumed = false
+        }
+    }
+
+    dependencies {
+        if (rootProject.obfuscated) {
+            common(project(path: ':common', configuration: 'namedElements')) { transitive = false }
+        } else {
+            common(project(path: ':common')) { transitive = false }
+        }
+        shadowBundle project(path: ':common', configuration: "transformProduction$platform")
+    }
+
+    jar {
+        archiveClassifier = 'dev'
+    }
+
+    if (rootProject.obfuscated) {
+        // The shaded jar still uses Mojang's names; remapJar turns it into the mod jar that ships.
+        shadowJar {
+            configurations = [project.configurations.shadowBundle]
+            archiveClassifier = 'dev-shadow'
+        }
+        remapJar {
+            inputFile.set(shadowJar.archiveFile)
+        }
+    } else {
+        // Minecraft is not obfuscated, so there is no remapJar task. The shaded jar is the mod jar that ships.
+        shadowJar {
+            configurations = [project.configurations.shadowBundle]
+            archiveClassifier = null
+        }
+        assemble.dependsOn shadowJar
+        configurations {
+            apiElements {
+                outgoing.artifacts.clear()
+                outgoing.artifact(shadowJar)
+            }
+            runtimeElements {
+                outgoing.artifacts.clear()
+                outgoing.artifact(shadowJar)
+            }
         }
     }
 }
 
 // ---------------------------------------------------------------- publishing
-// `./gradlew publishMods -Pmc=<target>` uploads that target's Fabric and NeoForge jars to Modrinth and CurseForge.
+// `./gradlew publishMods -Pmc=<target>` uploads that target's jars (Fabric, Forge, NeoForge) to Modrinth and CurseForge.
 // The "Publish" GitHub Actions workflow runs it for every target with the tokens from the repository secrets.
 // Add -PpublishDryRun=true to check the whole release without uploading anything.
 
-// The loader projects create their shadowJar task in their own build scripts, so read those first.
+// Let the loader projects finish their own build scripts first.
 evaluationDependsOnChildren()
 
 def modVersion = project.mod_version
 
 // The release notes are the CHANGELOG.md section whose "## " heading lists mod_version. One section can
-// cover the jars of every Minecraft target, e.g. "## 26.1.0, 26.2.0, 26.3.0, 26.4.0".
+// cover the jars of every Minecraft target, e.g. "## 20.1.1, 21.1.1, 26.1.1, 26.4.1".
 def releaseChangelog = providers.fileContents(layout.projectDirectory.file('CHANGELOG.md')).asText.map { String text ->
     def section = text =~ /(?ms)^## (?=[^\n]*?(?<![\w.+-])\Q${modVersion}\E(?![\w.+-]))[^\n]*\n(.*?)(?=^## |\z)/
     if (!section.find() || !section.group(1).trim()) {
@@ -163,23 +252,28 @@ def curseforgeProjectId = providers.gradleProperty('curseforge_project_id').map 
         })
 
 def publishMinecraftVersions = project.publish_minecraft_versions.split(',')*.trim()
-def publishedLoaders = [fabric: 'Fabric', neoforge: 'NeoForge']
+def javaVersion = JavaVersion.toVersion(project.javaVersion)
+// NeoForge for Minecraft 1.20.1 still loads Forge mods, so there the Forge jar is published for both.
+def forgeJarForNeoForge = project.findProperty('neoforge_uses_forge_jar') == 'true'
 
-configure(subprojects.findAll { publishedLoaders.containsKey(it.name) }) {
+configure(subprojects.findAll { platformNames.containsKey(it.name) }) {
     apply plugin: 'me.modmuss50.mod-publish-plugin'
 
-    def loaderName = publishedLoaders[project.name]
+    def loaderName = platformNames[project.name]
     def isFabric = project.name == 'fabric'
 
     publishMods {
-        // Minecraft is not obfuscated, so the shaded jar is the mod jar that ships (there is no remapJar).
-        file = tasks.named('shadowJar').flatMap { it.archiveFile }
+        // The jar that ships: remapped to the obfuscated names for older Minecraft, else the shaded jar.
+        file = tasks.named(rootProject.obfuscated ? 'remapJar' : 'shadowJar').flatMap { it.archiveFile }
         // Same naming as the earlier uploads: "Beyond The Clouds Fabric 26.4.0", version number "26.4.0".
         displayName = "Beyond The Clouds $loaderName $modVersion"
         version = modVersion
         changelog = releaseChangelog
         type = releaseType
         modLoaders.add(project.name)
+        if (project.name == 'forge' && forgeJarForNeoForge) {
+            modLoaders.add('neoforge')
+        }
         dryRun = providers.gradleProperty('publishDryRun').map { it.toBoolean() }.orElse(false)
 
         modrinth {
@@ -197,7 +291,7 @@ configure(subprojects.findAll { publishedLoaders.containsKey(it.name) }) {
             projectId = curseforgeProjectId
             projectSlug = rootProject.curseforge_project_slug
             minecraftVersions.addAll(publishMinecraftVersions)
-            javaVersions.add(JavaVersion.VERSION_25)
+            javaVersions.add(javaVersion)
             client = true
             server = true
             if (isFabric) {

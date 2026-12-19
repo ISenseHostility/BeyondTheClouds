@@ -3,18 +3,15 @@ package cc.respawned.beyond_the_clouds.item;
 import cc.respawned.beyond_the_clouds.block.ModBlocks;
 import cc.respawned.beyond_the_clouds.registry.ModRegistrar;
 import cc.respawned.beyond_the_clouds.registry.RegistryEntry;
+import cc.respawned.beyond_the_clouds.versioned.Ids;
+import cc.respawned.beyond_the_clouds.versioned.ItemSupport;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.BlockItem;
-import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.component.Consumable;
-import net.minecraft.world.item.component.Consumables;
-import net.minecraft.world.item.consume_effects.ApplyStatusEffectsConsumeEffect;
 import net.minecraft.world.level.block.Block;
 
 import java.util.ArrayList;
@@ -42,14 +39,9 @@ public final class ModItems {
      * plant a floatberry bush when used on a block.
      */
     public static final RegistryEntry<BlockItem> FLOATBERRIES = register("floatberries",
-            properties -> new BlockItem(ModBlocks.FLOATBERRY_BUSH.get(), properties.useItemDescriptionPrefix()),
-            () -> new Item.Properties()
-                    .food(new FoodProperties.Builder()
-                                    .nutrition(2)
-                                    .saturationModifier(0.1F)
-                                    .alwaysEdible()
-                                    .build(),
-                            floatberriesConsumable()),
+            properties -> ItemSupport.namedBlockItem(ModBlocks.FLOATBERRY_BUSH.get(), properties),
+            () -> ItemSupport.alwaysEdibleFood(new Item.Properties(), 2, 0.1F,
+                    new MobEffectInstance(MobEffects.LEVITATION, 200)),
             FOOD_AND_DRINKS);
 
     public static final RegistryEntry<BlockItem> GASEOUS_VENT =
@@ -72,13 +64,7 @@ public final class ModItems {
     }
 
     private static ResourceKey<CreativeModeTab> vanillaTab(String name) {
-        return ResourceKey.create(Registries.CREATIVE_MODE_TAB, Identifier.withDefaultNamespace(name));
-    }
-
-    private static Consumable floatberriesConsumable() {
-        return Consumables.defaultFood()
-                .onConsume(new ApplyStatusEffectsConsumeEffect(new MobEffectInstance(MobEffects.LEVITATION, 200)))
-                .build();
+        return ResourceKey.create(Registries.CREATIVE_MODE_TAB, Ids.vanilla(name));
     }
 
     /**
@@ -89,7 +75,7 @@ public final class ModItems {
                                                              Function<Item.Properties, T> factory,
                                                              Supplier<Item.Properties> properties,
                                                              ResourceKey<CreativeModeTab> tab) {
-        RegistryEntry<T> entry = ITEMS.add(name, key -> factory.apply(properties.get().setId(key)));
+        RegistryEntry<T> entry = ITEMS.add(name, key -> factory.apply(ItemSupport.withId(properties.get(), key)));
         CREATIVE_TAB_ITEMS.computeIfAbsent(tab, t -> new ArrayList<>()).add(entry);
         return entry;
     }
@@ -101,7 +87,7 @@ public final class ModItems {
                                                               Supplier<? extends Block> block,
                                                               ResourceKey<CreativeModeTab> tab) {
         return register(name,
-                properties -> new BlockItem(block.get(), properties.useBlockDescriptionPrefix()),
+                properties -> ItemSupport.blockItem(block.get(), properties),
                 Item.Properties::new,
                 tab);
     }

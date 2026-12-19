@@ -1,0 +1,30 @@
+modLoader = "javafml"
+loaderVersion = "${forge_range}"
+issueTrackerURL = "https://github.com/ISenseHostility/BeyondTheClouds/issues"
+license = "All Rights Reserved"
+
+[[mods]]
+modId = "beyond_the_clouds"
+version = "${version}"
+displayName = "Beyond The Clouds"
+authors = "Respawned"
+description = '''
+Beyond The Clouds Update, improving Minecraft's sky exploration.
+'''
+logoFile = "assets/beyond_the_clouds/icon.png"
+logoBlur = false
+displayURL = "https://github.com/ISenseHostility/BeyondTheClouds"
+
+[[dependencies.beyond_the_clouds]]
+modId = "forge"
+mandatory = true
+versionRange = "${forge_range}"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.beyond_the_clouds]]
+modId = "minecraft"
+mandatory = true
+versionRange = "${minecraft_range}"
+ordering = "NONE"
+side = "BOTH"

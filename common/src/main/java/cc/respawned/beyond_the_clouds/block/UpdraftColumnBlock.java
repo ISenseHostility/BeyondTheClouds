@@ -1,6 +1,7 @@
 package cc.respawned.beyond_the_clouds.block;
 
-import cc.respawned.beyond_the_clouds.BeyondTheClouds;
+import cc.respawned.beyond_the_clouds.versioned.EntityTags;
+import cc.respawned.beyond_the_clouds.versioned.Ids;
 import cc.respawned.beyond_the_clouds.versioned.ModBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -10,13 +11,11 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.InsideBlockEffectApplier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
-import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -27,6 +26,8 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+
+import java.util.function.IntConsumer;
 
 /**
  * The rising air above an {@link ActiveGaseousVentBlock}. Each block knows its distance above the
@@ -41,7 +42,7 @@ public class UpdraftColumnBlock extends ModBlock<UpdraftColumnBlock> {
     public static final IntegerProperty DISTANCE = IntegerProperty.create("distance", 1, MAX_HEIGHT);
     /** Entities the column leaves alone, such as dropped items, so they can't be lost off an island's edge. */
     public static final TagKey<EntityType<?>> NOT_LIFTED_BY = TagKey.create(Registries.ENTITY_TYPE,
-            BeyondTheClouds.id("not_lifted_by_updrafts"));
+            Ids.mod("not_lifted_by_updrafts"));
 
     /** Upward acceleration per tick. Applied once per entity, so it must beat gravity (0.08) on its own. */
     private static final double LIFT_PER_TICK = 0.15;
@@ -100,25 +101,25 @@ public class UpdraftColumnBlock extends ModBlock<UpdraftColumnBlock> {
     }
 
     @Override
-    protected boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
+    public boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
         return distanceAbove(level.getBlockState(pos.below())) != 0;
     }
 
     @Override
-    protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess scheduledTickAccess, BlockPos pos, Direction direction, BlockPos neighborPos, BlockState neighborState, RandomSource random) {
+    protected BlockState onShapeUpdate(BlockState state, Direction direction, BlockState neighborState, BlockPos pos, IntConsumer scheduleTick) {
         if (direction == Direction.DOWN) {
             // Lost support: vanish, which in turn collapses the rest of the column above.
             int distance = distanceAbove(neighborState);
             return distance == 0 ? Blocks.AIR.defaultBlockState() : state.setValue(DISTANCE, distance);
         }
         if (direction == Direction.UP && neighborState.isAir() && state.getValue(DISTANCE) < MAX_HEIGHT) {
-            scheduledTickAccess.scheduleTick(pos, this, REGROW_DELAY);
+            scheduleTick.accept(REGROW_DELAY);
         }
-        return super.updateShape(state, level, scheduledTickAccess, pos, direction, neighborPos, neighborState, random);
+        return state;
     }
 
     @Override
-    protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+    public void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         int distance = state.getValue(DISTANCE);
         if (distance < MAX_HEIGHT) {
             grow(level, pos.above(), distance + 1);
@@ -126,12 +127,12 @@ public class UpdraftColumnBlock extends ModBlock<UpdraftColumnBlock> {
     }
 
     @Override
-    protected VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
+    public VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
         return Shapes.empty();
     }
 
     @Override
-    protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity, InsideBlockEffectApplier effectApplier, boolean isPrecise) {
+    public void onEntityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
         // An entity usually overlaps several column blocks. Only the block at its feet acts, so the
         // lift is the same for every entity regardless of its height or how many columns it touches.
         if (!entity.blockPosition().equals(pos) || !isLifted(entity)) {
@@ -147,7 +148,7 @@ public class UpdraftColumnBlock extends ModBlock<UpdraftColumnBlock> {
     }
 
     private static boolean isLifted(Entity entity) {
-        if (entity.is(NOT_LIFTED_BY)) {
+        if (EntityTags.is(entity, NOT_LIFTED_BY)) {
             return false;
         }
         // A flying player steers on its own; the lift would only fight that.

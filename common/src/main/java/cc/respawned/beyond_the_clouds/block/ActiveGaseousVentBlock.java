@@ -9,10 +9,10 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.LevelReader;
-import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+
+import java.util.function.IntConsumer;
 
 /**
  * A lit vent that sustains an {@link UpdraftColumnBlock} above it.
@@ -34,7 +34,7 @@ public class ActiveGaseousVentBlock extends ModBlock<ActiveGaseousVentBlock> {
     }
 
     @Override
-    protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
+    public void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
         super.onPlace(state, level, pos, oldState, movedByPiston);
         if (!level.isClientSide()) {
             level.scheduleTick(pos, this, IGNITION_DELAY);
@@ -42,21 +42,21 @@ public class ActiveGaseousVentBlock extends ModBlock<ActiveGaseousVentBlock> {
     }
 
     @Override
-    protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+    public void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         UpdraftColumnBlock.grow(level, pos.above(), 1);
     }
 
     @Override
-    protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+    public void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         UpdraftColumnBlock.grow(level, pos.above(), 1);
     }
 
     @Override
-    protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess scheduledTickAccess, BlockPos pos, Direction direction, BlockPos neighborPos, BlockState neighborState, RandomSource random) {
+    protected BlockState onShapeUpdate(BlockState state, Direction direction, BlockState neighborState, BlockPos pos, IntConsumer scheduleTick) {
         if (direction == Direction.UP && neighborState.isAir()) {
-            scheduledTickAccess.scheduleTick(pos, this, REGROW_DELAY);
+            scheduleTick.accept(REGROW_DELAY);
         }
-        return super.updateShape(state, level, scheduledTickAccess, pos, direction, neighborPos, neighborState, random);
+        return state;
     }
 
     @Override

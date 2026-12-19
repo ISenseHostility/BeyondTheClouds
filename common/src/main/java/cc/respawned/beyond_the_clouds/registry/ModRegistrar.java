@@ -1,8 +1,7 @@
 package cc.respawned.beyond_the_clouds.registry;
 
-import cc.respawned.beyond_the_clouds.BeyondTheClouds;
+import cc.respawned.beyond_the_clouds.versioned.Ids;
 import net.minecraft.core.Registry;
-import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 
 import java.util.ArrayList;
@@ -14,7 +13,7 @@ import java.util.function.Function;
  * The mod's entries for one game registry, such as all of its blocks.
  *
  * <p>Common code declares the entries. Each loader then creates and registers them when it allows,
- * by calling {@link #registerAll}: Fabric while the mod initializes, NeoForge in its {@code RegisterEvent}.
+ * by calling {@link #registerAll}: Fabric while the mod initializes, Forge and NeoForge in their {@code RegisterEvent}.
  */
 public final class ModRegistrar<T> {
     private final ResourceKey<? extends Registry<T>> registry;
@@ -29,17 +28,17 @@ public final class ModRegistrar<T> {
      * creates the object; it runs during {@link #registerAll}, so it may use entries registered before it.
      */
     public <E extends T> RegistryEntry<E> add(String name, Function<ResourceKey<T>, E> factory) {
-        ResourceKey<T> key = ResourceKey.create(registry, BeyondTheClouds.id(name));
+        ResourceKey<T> key = ResourceKey.create(registry, Ids.mod(name));
         RegistryEntry<E> entry = new RegistryEntry<>(key);
         entries.add(new PendingEntry<>(key, factory, entry));
         return entry;
     }
 
     /**
-     * Creates every entry, in the order it was declared, and passes it to {@code register}, which stores it
-     * in the game registry.
+     * Creates every entry, in the order it was declared, and passes it with its key to {@code register}, which
+     * stores it in the game registry.
      */
-    public void registerAll(BiConsumer<Identifier, T> register) {
+    public void registerAll(BiConsumer<ResourceKey<T>, T> register) {
         for (PendingEntry<T, ?> entry : entries) {
             entry.register(register);
         }
@@ -48,9 +47,9 @@ public final class ModRegistrar<T> {
     private record PendingEntry<T, E extends T>(ResourceKey<T> key,
                                                 Function<ResourceKey<T>, E> factory,
                                                 RegistryEntry<E> entry) {
-        void register(BiConsumer<Identifier, T> register) {
+        void register(BiConsumer<ResourceKey<T>, T> register) {
             E value = factory.apply(key);
-            register.accept(entry.id(), value);
+            register.accept(key, value);
             entry.set(value);
         }
     }

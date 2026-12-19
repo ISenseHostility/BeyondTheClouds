@@ -3,18 +3,27 @@ pluginManagement {
         maven { url = "https://maven.fabricmc.net/" }
         maven { url = "https://maven.architectury.dev/" }
         maven { url = "https://maven.neoforged.net/releases/" }
-        // Architectury Loom needs Forge tooling (e.g. installertools) from here, even for NeoForge.
-        maven { url = "https://files.minecraftforge.net/maven/" }
+        // Forge, and the Forge tooling (e.g. installertools) Architectury Loom also needs for NeoForge.
+        maven { url = "https://maven.minecraftforge.net/" }
         gradlePluginPortal()
     }
 }
 
 if (!JavaVersion.current().isCompatibleWith(JavaVersion.VERSION_25)) {
-    throw new GradleException("Minecraft 26.1 and newer need Java 25. Run Gradle with JDK 25 (this is Java ${JavaVersion.current()}).")
+    throw new GradleException("Run Gradle with JDK 25 (this is Java ${JavaVersion.current()}). It builds every Minecraft version, older ones included.")
 }
 
 rootProject.name = 'beyond_the_clouds'
 
+// The Minecraft target (see build.gradle) decides which loaders are built: e.g. there is no NeoForge for 1.20.1.
+def mcTarget = providers.gradleProperty('mc').get()
+def targetFile = file("versions/${mcTarget}.properties")
+def loaders = ['fabric', 'forge', 'neoforge']
+if (targetFile.isFile()) {
+    def targetProperties = new Properties()
+    targetFile.withInputStream { targetProperties.load(it) }
+    loaders = targetProperties.getProperty('loaders').split(',')*.trim()
+}
+
 include 'common'
-include 'fabric'
-include 'neoforge'
+loaders.each { include it }

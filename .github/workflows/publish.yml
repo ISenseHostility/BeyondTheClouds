@@ -1,10 +1,10 @@
-# Builds the mod and uploads the Fabric and NeoForge jars to Modrinth and CurseForge.
+# Builds the mod and uploads the Fabric, Forge and NeoForge jars to Modrinth and CurseForge.
 #
 # Start it from the Actions tab: "Publish" > "Run workflow".
 # Before running it:
 #   1. Add the repository secrets MODRINTH_TOKEN and CURSEFORGE_TOKEN.
 #   2. Set mod_patch in gradle.properties and add a CHANGELOG.md section whose "## " heading lists every
-#      version being released, e.g. "## 26.1.0, 26.2.0, 26.3.0, 26.4.0".
+#      version being released, e.g. "## 20.1.1, 21.1.1, 26.1.1, 26.4.1".
 name: Publish
 
 on:
@@ -15,9 +15,9 @@ on:
         type: choice
         options:
           - all
+          - '1.20.1'
+          - '1.21.1'
           - '26.1'
-          - '26.2'
-          - '26.3'
           - '26.4'
         default: all
       release_type:
@@ -78,7 +78,8 @@ jobs:
             exit 1
           fi
           patch=$(sed -n 's/^mod_patch=//p' gradle.properties)
-          versions=$(for t in $targets; do echo -n "$t.$patch "; done | xargs)
+          # A jar's version is its Minecraft target without the leading "1.", then mod_patch: 20.1.1 for 1.20.1.
+          versions=$(for t in $targets; do echo -n "${t#1.}.$patch "; done | xargs)
           echo "targets=$targets" >> "$GITHUB_OUTPUT"
           echo "versions=$versions" >> "$GITHUB_OUTPUT"
           case "$TARGET" in
@@ -140,9 +141,11 @@ jobs:
           name: beyond-the-clouds-${{ inputs.minecraft }}-${{ github.run_number }}
           path: |
             fabric/build/*/libs/*.jar
+            forge/build/*/libs/*.jar
             neoforge/build/*/libs/*.jar
             !**/*-sources.jar
             !**/*-dev.jar
+            !**/*-dev-shadow.jar
           if-no-files-found: error
 
       - name: Publish
