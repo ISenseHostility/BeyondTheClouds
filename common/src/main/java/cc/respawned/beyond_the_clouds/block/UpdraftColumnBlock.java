@@ -1,12 +1,17 @@
 package cc.respawned.beyond_the_clouds.block;
 
+import cc.respawned.beyond_the_clouds.BeyondTheClouds;
 import cc.respawned.beyond_the_clouds.versioned.ModBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.InsideBlockEffectApplier;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
@@ -34,6 +39,9 @@ public class UpdraftColumnBlock extends ModBlock<UpdraftColumnBlock> {
     public static final int MAX_HEIGHT = 11;
     /** How far above the vent this block is: 1 sits directly on the vent. */
     public static final IntegerProperty DISTANCE = IntegerProperty.create("distance", 1, MAX_HEIGHT);
+    /** Entities the column leaves alone, such as dropped items, so they can't be lost off an island's edge. */
+    public static final TagKey<EntityType<?>> NOT_LIFTED_BY = TagKey.create(Registries.ENTITY_TYPE,
+            BeyondTheClouds.id("not_lifted_by_updrafts"));
 
     /** Upward acceleration per tick. Applied once per entity, so it must beat gravity (0.08) on its own. */
     private static final double LIFT_PER_TICK = 0.15;
@@ -126,7 +134,7 @@ public class UpdraftColumnBlock extends ModBlock<UpdraftColumnBlock> {
     protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity, InsideBlockEffectApplier effectApplier, boolean isPrecise) {
         // An entity usually overlaps several column blocks. Only the block at its feet acts, so the
         // lift is the same for every entity regardless of its height or how many columns it touches.
-        if (!entity.blockPosition().equals(pos)) {
+        if (!entity.blockPosition().equals(pos) || !isLifted(entity)) {
             return;
         }
 
@@ -136,5 +144,13 @@ public class UpdraftColumnBlock extends ModBlock<UpdraftColumnBlock> {
                 : Math.min(MAX_RISE_SPEED, motion.y + LIFT_PER_TICK);
         entity.setDeltaMovement(motion.x, newY, motion.z);
         entity.resetFallDistance();
+    }
+
+    private static boolean isLifted(Entity entity) {
+        if (entity.is(NOT_LIFTED_BY)) {
+            return false;
+        }
+        // A flying player steers on its own; the lift would only fight that.
+        return !(entity instanceof Player player && player.getAbilities().flying);
     }
 }
