@@ -48,7 +48,7 @@
 
 ### Floating islands
 
-- Island clusters generate between **Y 230 and Y 280** above overworld biomes.
+- Island clusters float above the clouds, from about **Y 190 up to Y 310**, over overworld biomes.
 - There is about one cluster per 60 × 60 chunks (960 × 960 blocks), so you'll need to travel to find the next one.
 - To find the nearest cluster, run `/locate structure beyond_the_clouds:floating_islands`.
 
