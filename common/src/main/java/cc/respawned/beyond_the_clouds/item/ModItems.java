@@ -3,6 +3,7 @@ package cc.respawned.beyond_the_clouds.item;
 import cc.respawned.beyond_the_clouds.block.ModBlocks;
 import cc.respawned.beyond_the_clouds.registry.ModRegistrar;
 import cc.respawned.beyond_the_clouds.registry.RegistryEntry;
+import cc.respawned.beyond_the_clouds.versioned.Composting;
 import cc.respawned.beyond_the_clouds.versioned.Ids;
 import cc.respawned.beyond_the_clouds.versioned.ItemSupport;
 import net.minecraft.core.registries.Registries;
@@ -34,14 +35,23 @@ public final class ModItems {
     private static final Map<ResourceKey<CreativeModeTab>, List<Supplier<? extends Item>>> CREATIVE_TAB_ITEMS =
             new LinkedHashMap<>();
 
+    /** How long a floatberry's levitation lasts: 10 seconds, which lifts a player about 10 blocks. */
+    private static final int FLOATBERRY_LEVITATION_TICKS = 200;
+    /**
+     * How long a floatberry's slow falling lasts: 5 seconds longer than the levitation, so whoever ate it floats
+     * back down instead of falling. Slow falling has no effect while levitation lifts them.
+     */
+    private static final int FLOATBERRY_SLOW_FALLING_TICKS = FLOATBERRY_LEVITATION_TICKS + 100;
+
     /**
      * Floatberries are eaten for a short burst of levitation and, like sweet berries,
      * plant a floatberry bush when used on a block.
      */
     public static final RegistryEntry<BlockItem> FLOATBERRIES = register("floatberries",
             properties -> ItemSupport.namedBlockItem(ModBlocks.FLOATBERRY_BUSH.get(), properties),
-            () -> ItemSupport.alwaysEdibleFood(new Item.Properties(), 2, 0.1F,
-                    new MobEffectInstance(MobEffects.LEVITATION, 200)),
+            () -> Composting.lowChance(ItemSupport.alwaysEdibleFood(new Item.Properties(), 2, 0.1F,
+                    new MobEffectInstance(MobEffects.LEVITATION, FLOATBERRY_LEVITATION_TICKS),
+                    new MobEffectInstance(MobEffects.SLOW_FALLING, FLOATBERRY_SLOW_FALLING_TICKS))),
             FOOD_AND_DRINKS);
 
     public static final RegistryEntry<BlockItem> GASEOUS_VENT =
@@ -51,6 +61,15 @@ public final class ModItems {
             registerBlockItem("active_gaseous_vent", ModBlocks.ACTIVE_GASEOUS_VENT, NATURAL_BLOCKS);
 
     private ModItems() {
+    }
+
+    /**
+     * Gives the items their composting chances where the game keeps those apart from the items: in the composter's
+     * map, before Minecraft 26.3. Fabric and Forge call this once the items are registered. NeoForge reads the chances
+     * from its compostables data map instead, and since 26.3 they are part of the items.
+     */
+    public static void addCompostingChances() {
+        Composting.addLowChance(FLOATBERRIES.get());
     }
 
     /** The vanilla creative tabs that show items of this mod. */

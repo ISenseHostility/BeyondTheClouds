@@ -36,15 +36,17 @@ public final class ItemSupport {
         return new ItemNameBlockItem(block, properties);
     }
 
-    /** Makes the item a food that can be eaten even when full, and gives {@code effect} when eaten. */
+    /** Makes the item a food that can be eaten even when full, and gives {@code effects} when eaten. */
     public static Item.Properties alwaysEdibleFood(Item.Properties properties, int nutrition, float saturation,
-                                                   MobEffectInstance effect) {
-        return properties.food(new FoodProperties.Builder()
+                                                   MobEffectInstance... effects) {
+        FoodProperties.Builder food = new FoodProperties.Builder()
                 .nutrition(nutrition)
                 .saturationMod(saturation)
-                .alwaysEat()
-                .effect(effect, 1.0F)
-                .build());
+                .alwaysEat();
+        for (MobEffectInstance effect : effects) {
+            food.effect(effect, 1.0F);
+        }
+        return properties.food(food.build());
     }
 
     /**

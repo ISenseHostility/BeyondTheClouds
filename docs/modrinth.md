@@ -32,7 +32,7 @@
   </tr>
   <tr>
     <td><img src="https://raw.githubusercontent.com/ISenseHostility/BeyondTheClouds/main/.github/media/feature-floatberries.png" alt="" width="32" style="image-rendering: pixelated"></td>
-    <td><b>Floatberries</b><br>A light snack that gives 10 seconds of Levitation. You can eat them even when you're full.</td>
+    <td><b>Floatberries</b><br>A light snack that lifts you with 10 seconds of Levitation, then lets you float back down. You can eat them even when you're full.</td>
   </tr>
   <tr>
     <td><img src="https://raw.githubusercontent.com/ISenseHostility/BeyondTheClouds/main/.github/media/feature-bush.png" alt="" width="32" style="image-rendering: pixelated"></td>
@@ -54,7 +54,7 @@
 
 ### Gaseous vents and updrafts
 
-1. Use **flint and steel** or a **fire charge** on a gaseous vent. It turns into an **active gaseous vent**, which gives off light level 7.
+1. Use **flint and steel** or a **fire charge** on a gaseous vent. It turns into an **active gaseous vent**, which gives off light level 7. Data packs can add other items to the item tag `beyond_the_clouds:vent_igniters`.
 2. Half a second later, an **updraft column** rises from the vent, up to 11 blocks high.
 3. While you're inside the updraft you rise steadily, and your fall distance resets. **Sneak** to sink slowly instead.
 4. A block placed in the column cuts it off at that point. Remove the block and the updraft grows back. Break the vent and the whole column disappears.
@@ -63,10 +63,11 @@ Vents need a pickaxe to drop. An active vent drops as a dormant vent, unless the
 
 ### Floatberries and bushes
 
-- Eat **floatberries** for 2 hunger points and 10 seconds of Levitation.
+- Eat **floatberries** for 2 hunger points, 10 seconds of Levitation and 15 seconds of Slow Falling. The Slow Falling lasts 5 seconds longer, so you float back down without fall damage.
 - Place floatberries on dirt, grass or farmland to plant a **floatberry bush**. It ripens in light level 9 or higher, and bone meal ripens it straight away.
 - Use a ripe bush to pick 2 or 3 berries. The bush then starts growing again.
 - Bushes slow down anything that walks through them, like sweet berry bushes but without the thorns.
+- Floatberries go in a composter, with the same chance as sweet berries, and you can breed foxes with them.
 
 > **Note:** For now, gaseous vents are only in the creative inventory, under Natural Blocks, and have no recipe yet. Floatberries are under Food & Drinks, and you can also brush them out of the suspicious sand on small lake islands.
 

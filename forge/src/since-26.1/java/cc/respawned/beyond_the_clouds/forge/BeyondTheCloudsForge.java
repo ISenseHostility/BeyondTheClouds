@@ -25,7 +25,10 @@ public final class BeyondTheCloudsForge {
     /** Forge posts this once per registry, blocks before items. */
     private static void register(RegisterEvent event) {
         event.register(Registries.BLOCK, helper -> ModBlocks.BLOCKS.registerAll(helper::register));
-        event.register(Registries.ITEM, helper -> ModItems.ITEMS.registerAll(helper::register));
+        event.register(Registries.ITEM, helper -> {
+            ModItems.ITEMS.registerAll(helper::register);
+            ModItems.addCompostingChances();
+        });
     }
 
     private static void buildCreativeTab(BuildCreativeModeTabContentsEvent event) {

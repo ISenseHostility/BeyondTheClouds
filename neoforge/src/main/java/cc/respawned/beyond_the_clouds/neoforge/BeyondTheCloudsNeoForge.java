@@ -18,7 +18,11 @@ public final class BeyondTheCloudsNeoForge {
         modBus.addListener(BeyondTheCloudsNeoForge::buildCreativeTab);
     }
 
-    /** NeoForge posts this once per registry, blocks before items. */
+    /**
+     * NeoForge posts this once per registry, blocks before items. Unlike Fabric and Forge, NeoForge doesn't call
+     * {@link ModItems#addCompostingChances}: before Minecraft 26.3 it reads the chances from its compostables data
+     * map, and since then they are part of the items.
+     */
     private static void register(RegisterEvent event) {
         event.register(Registries.BLOCK, helper -> ModBlocks.BLOCKS.registerAll(helper::register));
         event.register(Registries.ITEM, helper -> ModItems.ITEMS.registerAll(helper::register));

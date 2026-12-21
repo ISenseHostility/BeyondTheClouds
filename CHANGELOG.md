@@ -2,6 +2,16 @@
 
 Each release takes its notes from the section below whose `## ` heading lists the version being published. A jar's version is its Minecraft version without the leading `1.`, followed by `mod_patch` from `gradle.properties`, so one section can cover every Minecraft version, e.g. `## 20.1.1, 21.1.1, 26.1.1, 26.4.1`. Add a new section at the top before you publish.
 
+## 20.1.3, 21.1.3, 26.1.3, 26.4.3
+
+### Added
+- Floatberries can be composted, with the same 30% chance as sweet berries.
+- You can breed foxes with floatberries, as with sweet berries.
+- The items that light gaseous vents are listed in the item tag `beyond_the_clouds:vent_igniters`, so data packs can change them. It holds `#minecraft:creeper_igniters` (flint and steel and fire charges), as before.
+
+### Fixed
+- Eating floatberries on the ground lifted you about 10 blocks, then dropped you for fall damage. They now also give 15 seconds of Slow Falling, which outlasts the 10 seconds of Levitation by 5 seconds, so you float back down.
+
 ## 26.4.2
 
 ### Changed

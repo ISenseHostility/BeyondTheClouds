@@ -12,6 +12,8 @@ import net.minecraft.world.item.component.Consumables;
 import net.minecraft.world.item.consume_effects.ApplyStatusEffectsConsumeEffect;
 import net.minecraft.world.level.block.Block;
 
+import java.util.List;
+
 /**
  * Items, food and item use, which differ between Minecraft versions.
  * <p>
@@ -36,16 +38,16 @@ public final class ItemSupport {
         return new BlockItem(block, properties.useItemDescriptionPrefix());
     }
 
-    /** Makes the item a food that can be eaten even when full, and gives {@code effect} when eaten. */
+    /** Makes the item a food that can be eaten even when full, and gives {@code effects} when eaten. */
     public static Item.Properties alwaysEdibleFood(Item.Properties properties, int nutrition, float saturation,
-                                                   MobEffectInstance effect) {
+                                                   MobEffectInstance... effects) {
         return properties.food(new FoodProperties.Builder()
                         .nutrition(nutrition)
                         .saturationModifier(saturation)
                         .alwaysEdible()
                         .build(),
                 Consumables.defaultFood()
-                        .onConsume(new ApplyStatusEffectsConsumeEffect(effect))
+                        .onConsume(new ApplyStatusEffectsConsumeEffect(List.of(effects)))
                         .build());
     }
 
