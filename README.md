@@ -3,20 +3,20 @@
 <p><img src=".github/media/banner.png" alt="Beyond The Clouds: floating islands high in the sky" width="100%"></p>
 
 <p>
-<img src=".github/media/badge-minecraft.png" alt="Minecraft 1.20.1 - 26.4.1" height="22">
-<img src=".github/media/badge-loaders.png" alt="Loaders: Fabric, Forge and NeoForge" height="22">
-<a href="LICENSE.txt"><img src=".github/media/badge-license.png" alt="License: All Rights Reserved" height="22"></a>
+<img src=".github/media/badge-minecraft.png" alt="Minecraft 1.20.1 - 26.4.1" width="206">
+<img src=".github/media/badge-loaders.png" alt="Loaders: Fabric, Forge and NeoForge" width="270">
+<a href="LICENSE.txt"><img src=".github/media/badge-license.png" alt="License: All Rights Reserved" width="234"></a>
 </p>
 
 <p>
-<a href="https://modrinth.com/mod/beyond-the-clouds-mod"><img src=".github/media/button-modrinth.png" alt="Download on Modrinth" height="48"></a>
-<a href="https://www.curseforge.com/minecraft/mc-mods/beyond-the-clouds"><img src=".github/media/button-curseforge.png" alt="Download on CurseForge" height="48"></a>
+<a href="https://modrinth.com/mod/beyond-the-clouds-mod"><img src=".github/media/button-modrinth.png" alt="Download on Modrinth" width="164"></a>
+<a href="https://www.curseforge.com/minecraft/mc-mods/beyond-the-clouds"><img src=".github/media/button-curseforge.png" alt="Download on CurseForge" width="194"></a>
 </p>
 
 <p>
-<a href="https://fabricmc.net/"><img src=".github/media/button-fabric.png" alt="Runs on Fabric" height="48"></a>
-<a href="https://files.minecraftforge.net/"><img src=".github/media/button-forge.png" alt="Runs on Forge" height="48"></a>
-<a href="https://neoforged.net/"><img src=".github/media/button-neoforge.png" alt="Runs on NeoForge" height="48"></a>
+<a href="https://fabricmc.net/"><img src=".github/media/button-fabric.png" alt="Runs on Fabric" width="134"></a>
+<a href="https://files.minecraftforge.net/"><img src=".github/media/button-forge.png" alt="Runs on Forge" width="130"></a>
+<a href="https://neoforged.net/"><img src=".github/media/button-neoforge.png" alt="Runs on NeoForge" width="172"></a>
 </p>
 
 **[About](#about) · [Features](#features) · [How it works](#how-it-works) · [Installation](#installation) · [Building](#building) · [Support](#support)**

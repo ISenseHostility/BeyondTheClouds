@@ -1,12 +1,12 @@
 <div align="center" style="text-align: center">
 <img src="https://raw.githubusercontent.com/ISenseHostility/BeyondTheClouds/main/.github/media/banner.png" alt="Beyond The Clouds: floating islands high in the sky" width="100%" style="image-rendering: pixelated">
 <br><br>
-<img src="https://raw.githubusercontent.com/ISenseHostility/BeyondTheClouds/main/.github/media/badge-minecraft.png" alt="Minecraft 1.20.1 - 26.4.1" height="22" style="image-rendering: pixelated">
-<img src="https://raw.githubusercontent.com/ISenseHostility/BeyondTheClouds/main/.github/media/badge-loaders.png" alt="Loaders: Fabric, Forge and NeoForge" height="22" style="image-rendering: pixelated">
-<img src="https://raw.githubusercontent.com/ISenseHostility/BeyondTheClouds/main/.github/media/badge-license.png" alt="License: All Rights Reserved" height="22" style="image-rendering: pixelated">
+<img src="https://raw.githubusercontent.com/ISenseHostility/BeyondTheClouds/main/.github/media/badge-minecraft.png" alt="Minecraft 1.20.1 - 26.4.1" width="206" style="image-rendering: pixelated">
+<img src="https://raw.githubusercontent.com/ISenseHostility/BeyondTheClouds/main/.github/media/badge-loaders.png" alt="Loaders: Fabric, Forge and NeoForge" width="270" style="image-rendering: pixelated">
+<img src="https://raw.githubusercontent.com/ISenseHostility/BeyondTheClouds/main/.github/media/badge-license.png" alt="License: All Rights Reserved" width="234" style="image-rendering: pixelated">
 <br><br>
-<a href="https://modrinth.com/mod/fabric-api"><img src="https://raw.githubusercontent.com/ISenseHostility/BeyondTheClouds/main/.github/media/button-fabric-api.png" alt="Requires Fabric API on Fabric" height="48" style="image-rendering: pixelated"></a>
-<a href="https://github.com/ISenseHostility/BeyondTheClouds"><img src="https://raw.githubusercontent.com/ISenseHostility/BeyondTheClouds/main/.github/media/button-source.png" alt="Source code on GitHub" height="48" style="image-rendering: pixelated"></a>
+<a href="https://modrinth.com/mod/fabric-api"><img src="https://raw.githubusercontent.com/ISenseHostility/BeyondTheClouds/main/.github/media/button-fabric-api.png" alt="Requires Fabric API on Fabric" width="204" style="image-rendering: pixelated"></a>
+<a href="https://github.com/ISenseHostility/BeyondTheClouds"><img src="https://raw.githubusercontent.com/ISenseHostility/BeyondTheClouds/main/.github/media/button-source.png" alt="Source code on GitHub" width="148" style="image-rendering: pixelated"></a>
 </div>
 
 <br>
