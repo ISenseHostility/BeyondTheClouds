@@ -2,6 +2,11 @@
 
 Each release takes its notes from the section below whose `## ` heading lists the version being published. A jar's version is its Minecraft version without the leading `1.`, followed by `mod_patch` from `gradle.properties`, so one section can cover every Minecraft version, e.g. `## 20.1.1, 21.1.1, 26.1.1, 26.4.1`. Add a new section at the top before you publish.
 
+## 26.4.2
+
+### Changed
+- Updated to Minecraft 26.4.1. The 26.4.2 download runs on both 26.4 and 26.4.1, on Fabric, Forge and NeoForge.
+
 ## 20.1.1, 21.1.1, 26.1.1, 26.4.1
 
 ### Added

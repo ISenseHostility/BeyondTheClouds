@@ -1,7 +1,7 @@
 <div align="center" style="text-align: center">
 <img src="https://raw.githubusercontent.com/ISenseHostility/BeyondTheClouds/main/.github/media/banner.png" alt="Beyond The Clouds: floating islands high in the sky" width="100%" style="image-rendering: pixelated">
 <br><br>
-<img src="https://raw.githubusercontent.com/ISenseHostility/BeyondTheClouds/main/.github/media/badge-minecraft.png" alt="Minecraft 1.20.1 - 26.4" height="22" style="image-rendering: pixelated">
+<img src="https://raw.githubusercontent.com/ISenseHostility/BeyondTheClouds/main/.github/media/badge-minecraft.png" alt="Minecraft 1.20.1 - 26.4.1" height="22" style="image-rendering: pixelated">
 <img src="https://raw.githubusercontent.com/ISenseHostility/BeyondTheClouds/main/.github/media/badge-loaders.png" alt="Loaders: Fabric, Forge and NeoForge" height="22" style="image-rendering: pixelated">
 <img src="https://raw.githubusercontent.com/ISenseHostility/BeyondTheClouds/main/.github/media/badge-license.png" alt="License: All Rights Reserved" height="22" style="image-rendering: pixelated">
 <br><br>
@@ -72,7 +72,7 @@ Vents need a pickaxe to drop. An active vent drops as a dormant vent, unless the
 
 <img src="https://raw.githubusercontent.com/ISenseHostility/BeyondTheClouds/main/.github/media/header-installation.png" alt="Installation" width="100%" style="image-rendering: pixelated">
 
-Pick the file for your Minecraft version: 1.20.1, 1.21.1, 26.1 or 26.4. The 26.1 file also works on 26.1.1 and 26.1.2.
+Pick the file for your Minecraft version: 1.20.1, 1.21.1, 26.1 or 26.4. The 26.1 file also works on 26.1.1 and 26.1.2, and the 26.4 file on 26.4.1.
 
 **Fabric:** install [Fabric Loader](https://fabricmc.net/use/) for your Minecraft version, then put Beyond The Clouds and [Fabric API](https://modrinth.com/mod/fabric-api) in your `mods` folder.
 

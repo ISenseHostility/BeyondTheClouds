@@ -3,7 +3,7 @@
 <p><img src=".github/media/banner.png" alt="Beyond The Clouds: floating islands high in the sky" width="100%"></p>
 
 <p>
-<img src=".github/media/badge-minecraft.png" alt="Minecraft 1.20.1 - 26.4" height="22">
+<img src=".github/media/badge-minecraft.png" alt="Minecraft 1.20.1 - 26.4.1" height="22">
 <img src=".github/media/badge-loaders.png" alt="Loaders: Fabric, Forge and NeoForge" height="22">
 <a href="LICENSE.txt"><img src=".github/media/badge-license.png" alt="License: All Rights Reserved" height="22"></a>
 </p>
@@ -100,7 +100,7 @@ Pick the download for your Minecraft version. Each one needs these versions, or 
 | 1.20.1               | `20.1.x` | 0.16.14       | 0.92.13    | 47    | 47.1, with the Forge jar |
 | 1.21.1               | `21.1.x` | 0.16.14       | 0.116.19   | 52    | 21.1                     |
 | 26.1, 26.1.1, 26.1.2 | `26.1.x` | 0.18.5        | 0.145.1    | 62    | 26.1                     |
-| 26.4                 | `26.4.x` | 0.20.0        | 0.169.4    | 67    | 26.4                     |
+| 26.4, 26.4.1         | `26.4.x` | 0.20.0        | 0.169.4    | 67    | 26.4                     |
 
 Minecraft 26.2 and 26.3 aren't updated any more. Versions 26.2.0 and 26.3.0 stay available for them.
 
@@ -132,7 +132,7 @@ You'll need JDK 25 to build. Each build targets one Minecraft version, picked wi
 ./gradlew build -Pmc=26.1
 ```
 
-The jars are written to `fabric/build/<mc>/libs/`, `forge/build/<mc>/libs/` and `neoforge/build/<mc>/libs/`. Use the jar without a classifier, not `-sources`, `-dev` or `-dev-shadow`. The `26.1` build is the one for 26.1, 26.1.1 and 26.1.2. There is no NeoForge build for 1.20.1: NeoForge for 1.20.1 is a fork of Forge and runs the Forge jar.
+The jars are written to `fabric/build/<mc>/libs/`, `forge/build/<mc>/libs/` and `neoforge/build/<mc>/libs/`. Use the jar without a classifier, not `-sources`, `-dev` or `-dev-shadow`. The `26.1` build is the one for 26.1, 26.1.1 and 26.1.2, and the `26.4` build the one for 26.4 and 26.4.1. There is no NeoForge build for 1.20.1: NeoForge for 1.20.1 is a fork of Forge and runs the Forge jar.
 
 The jars for 1.20.1 are compiled for Java 17 and the jars for 1.21.1 for Java 21, like those Minecraft versions. Their development runs use Java 21, which Gradle looks for among your installed JDKs.
 
