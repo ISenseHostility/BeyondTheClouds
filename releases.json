@@ -56,7 +56,8 @@
     "status": "publishing",
     "commit": "d451fef",
     "runs": [
-      52704317396
+      52704317396,
+      52704854144
     ],
     "files": {
       "1.20.1-fabric": {
