@@ -5,6 +5,10 @@
 #   1. Add the repository secrets MODRINTH_TOKEN and CURSEFORGE_TOKEN.
 #   2. Set mod_patch in gradle.properties and add a CHANGELOG.md section whose "## " heading lists every
 #      version being released, e.g. "## 20.1.1, 21.1.1, 26.1.1, 26.4.1".
+#
+# If a real run stops halfway, don't rerun it: that would upload its first files again. The step "Print the IDs of the
+# uploads" shows what did arrive. Start new runs for only the missing files, with the inputs "minecraft", "loader"
+# and "target".
 name: Publish
 
 on:
@@ -19,6 +23,15 @@ on:
           - '1.21.1'
           - '26.1'
           - '26.4'
+        default: all
+      loader:
+        description: Loader to release for, or all of them
+        type: choice
+        options:
+          - all
+          - fabric
+          - forge
+          - neoforge
         default: all
       release_type:
         description: Release channel
@@ -53,6 +66,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       MINECRAFT: ${{ inputs.minecraft }}
+      LOADER: ${{ inputs.loader }}
       RELEASE_TYPE: ${{ inputs.release_type }}
       TARGET: ${{ inputs.target }}
       DRY_RUN: ${{ inputs.dry_run }}
@@ -78,16 +92,39 @@ jobs:
             exit 1
           fi
           patch=$(sed -n 's/^mod_patch=//p' gradle.properties)
-          # A jar's version is its Minecraft target without the leading "1.", then mod_patch: 20.1.1 for 1.20.1.
-          versions=$(for t in $targets; do echo -n "${t#1.}.$patch "; done | xargs)
-          echo "targets=$targets" >> "$GITHUB_OUTPUT"
-          echo "versions=$versions" >> "$GITHUB_OUTPUT"
+
+          # The jars this run uploads, as <target>:<loader>:<version>. A jar's version is its Minecraft target without
+          # the leading "1.", then mod_patch: 20.1.1 for 1.20.1.
+          jars=
+          picked=
+          for t in $targets; do
+            for l in $(sed -n 's/^loaders=//p' "versions/$t.properties" | tr ',' ' '); do
+              if [ "$LOADER" = all ] || [ "$LOADER" = "$l" ]; then
+                jars="$jars $t:$l:${t#1.}.$patch"
+                case " $picked " in *" $t "*) ;; *) picked="$picked $t" ;; esac
+              fi
+            done
+          done
+          if [ -z "$jars" ]; then
+            echo "::error::There is no $LOADER jar for Minecraft $MINECRAFT. See loaders in versions/$MINECRAFT.properties (on 1.20.1, NeoForge uses the Forge jar)."
+            exit 1
+          fi
+          echo "jars=$(echo $jars)" >> "$GITHUB_OUTPUT"
+          echo "targets=$(echo $picked)" >> "$GITHUB_OUTPUT"
+
+          # With one loader, only that project's tasks run, e.g. :forge:publishCurseforge.
+          project=
+          if [ "$LOADER" != all ]; then
+            project=":$LOADER:"
+          fi
           case "$TARGET" in
-            modrinth) echo "tasks=publishModrinth" >> "$GITHUB_OUTPUT" ;;
-            curseforge) echo "tasks=publishCurseforge" >> "$GITHUB_OUTPUT" ;;
-            *) echo "tasks=publishMods" >> "$GITHUB_OUTPUT" ;;
+            modrinth) publish=publishModrinth ;;
+            curseforge) publish=publishCurseforge ;;
+            *) publish=publishMods ;;
           esac
-          echo "Publishing $versions ($RELEASE_TYPE) to $TARGET, dry run: $DRY_RUN"
+          echo "build=${project}build" >> "$GITHUB_OUTPUT"
+          echo "publish=${project}${publish}" >> "$GITHUB_OUTPUT"
+          echo "Publishing" $jars "($RELEASE_TYPE) to $TARGET, dry run: $DRY_RUN"
 
       - name: Check the tokens are set
         if: ${{ !inputs.dry_run }}
@@ -106,17 +143,19 @@ jobs:
           fi
           exit $missing
 
-      - name: Check the versions aren't on Modrinth yet
+      - name: Check the jars aren't on Modrinth yet
         if: ${{ inputs.target != 'curseforge' }}
         env:
-          VERSIONS: ${{ steps.release.outputs.versions }}
+          JARS: ${{ steps.release.outputs.jars }}
         run: |
           project=$(sed -n 's/^modrinth_project_id=//p' gradle.properties)
           published=$(curl -fsS -A "${GITHUB_REPOSITORY} publish workflow" "https://api.modrinth.com/v2/project/$project/version")
           taken=0
-          for v in $VERSIONS; do
-            if echo "$published" | jq -e --arg v "$v" 'any(.[]; .version_number == $v)' > /dev/null; then
-              echo "::error::Version $v is already on Modrinth. Raise mod_patch in gradle.properties and add a CHANGELOG.md section for it."
+          for jar in $JARS; do
+            IFS=: read -r _ loader v <<< "$jar"
+            if echo "$published" | jq -e --arg v "$v" --arg l "$loader" \
+                'any(.[]; .version_number == $v and (.loaders | index($l)))' > /dev/null; then
+              echo "::error::Version $v for $loader is already on Modrinth. For a new release, raise mod_patch in gradle.properties and add a CHANGELOG.md section for it. To finish this one, pick only the missing files with the inputs minecraft, loader and target."
               taken=1
             fi
           done
@@ -127,18 +166,19 @@ jobs:
       - name: Build and check the release
         env:
           TARGETS: ${{ steps.release.outputs.targets }}
-          TASKS: ${{ steps.release.outputs.tasks }}
+          BUILD: ${{ steps.release.outputs.build }}
+          PUBLISH: ${{ steps.release.outputs.publish }}
         run: |
           for mc in $TARGETS; do
             echo "::group::Minecraft $mc"
-            ./gradlew build "$TASKS" -Pmc="$mc" -PpublishDryRun=true -PreleaseType="$RELEASE_TYPE"
+            ./gradlew "$BUILD" "$PUBLISH" -Pmc="$mc" -PpublishDryRun=true -PreleaseType="$RELEASE_TYPE"
             echo "::endgroup::"
           done
 
       - name: Keep the jars
         uses: actions/upload-artifact@v4
         with:
-          name: beyond-the-clouds-${{ inputs.minecraft }}-${{ github.run_number }}
+          name: beyond-the-clouds-${{ inputs.minecraft }}-${{ inputs.loader }}-${{ github.run_number }}
           path: |
             fabric/build/*/libs/*.jar
             forge/build/*/libs/*.jar
@@ -148,16 +188,40 @@ jobs:
             !**/*-dev-shadow.jar
           if-no-files-found: error
 
+      # Goes through the Minecraft versions from old to new and stops at the first upload that fails. Never rerun it.
       - name: Publish
+        id: publish
         if: ${{ !inputs.dry_run }}
         env:
           TARGETS: ${{ steps.release.outputs.targets }}
-          TASKS: ${{ steps.release.outputs.tasks }}
+          PUBLISH: ${{ steps.release.outputs.publish }}
           MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
           CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
         run: |
+          # The dry run above wrote made-up IDs here. Afterwards only the real ones may be in it.
+          for mc in $TARGETS; do
+            rm -rf {fabric,forge,neoforge}/build/"$mc"/publishMods
+          done
           for mc in $TARGETS; do
             echo "::group::Minecraft $mc"
-            ./gradlew "$TASKS" -Pmc="$mc" -PreleaseType="$RELEASE_TYPE"
+            ./gradlew "$PUBLISH" -Pmc="$mc" -PreleaseType="$RELEASE_TYPE"
             echo "::endgroup::"
+          done
+
+      # Also after a failed upload, to show which files arrived. Those can't be uploaded a second time.
+      - name: Print the IDs of the uploads
+        if: ${{ always() && steps.publish.outcome != 'skipped' }}
+        env:
+          JARS: ${{ steps.release.outputs.jars }}
+        run: |
+          for jar in $JARS; do
+            IFS=: read -r mc loader v <<< "$jar"
+            for site in Curseforge Modrinth; do
+              file="$loader/build/$mc/publishMods/publish$site.json"
+              if [ -f "$file" ]; then
+                echo "$mc $loader $v $site: $(jq -c . "$file")"
+              else
+                echo "$mc $loader $v $site: no ID"
+              fi
+            done
           done

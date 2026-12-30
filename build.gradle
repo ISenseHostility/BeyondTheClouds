@@ -274,6 +274,8 @@ configure(subprojects.findAll { platformNames.containsKey(it.name) }) {
         if (project.name == 'forge' && forgeJarForNeoForge) {
             modLoaders.add('neoforge')
         }
+        // Never send a file again by itself: after a timeout or an error, the first one may still have arrived.
+        maxRetries = 1
         dryRun = providers.gradleProperty('publishDryRun').map { it.toBoolean() }.orElse(false)
 
         modrinth {

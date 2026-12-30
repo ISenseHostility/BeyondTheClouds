@@ -188,7 +188,10 @@ To add a new Minecraft version, copy the newest file in `versions/`, update its 
 
 1. Raise `mod_patch` in `gradle.properties`. Each jar's version is the Minecraft target without its leading `1.`, then `mod_patch`: for example `20.1.1` for 1.20.1 and `26.4.1` for 26.4.
 2. Add a section with the release notes to [`CHANGELOG.md`](CHANGELOG.md). Its heading lists every version it covers, for example `## 20.1.1, 21.1.1, 26.1.1, 26.4.1`.
-3. In the Actions tab, run the **Publish** workflow. Pick one Minecraft target, or `all`. It builds the jars for each target and checks the whole release with a dry run. Then it uploads the jars to Modrinth and CurseForge.
+3. In the Actions tab, run the **Publish** workflow. Pick one Minecraft target and one loader, or `all`. It builds the jars for each target and checks the whole release with a dry run. Then it uploads the jars to Modrinth and CurseForge, and prints the ID each file got there.
+4. Write those IDs to [`releases.json`](releases.json), which records what was uploaded for every release.
+
+If a run stops halfway, never rerun it: that would upload its first files again. The step "Print the IDs of the uploads" shows which files did arrive. Start new runs for only the missing ones, with the inputs `minecraft`, `loader` and `target`. A CurseForge upload that failed without a clear refusal, like a timeout, may still have arrived, so look for it on CurseForge first. The workflow refuses a jar that's already on Modrinth for that loader.
 
 The workflow needs two repository secrets: `MODRINTH_TOKEN` and `CURSEFORGE_TOKEN`. To check a release locally without uploading anything, run:
 

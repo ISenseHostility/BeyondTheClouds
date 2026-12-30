@@ -1,0 +1,55 @@
+{
+  "3": {
+    "status": "published",
+    "commit": "87d4bdb",
+    "runs": [
+      50887203745
+    ],
+    "files": {
+      "1.20.1-fabric": {
+        "curseforge": 10509243,
+        "modrinth": "k280o8Pi"
+      },
+      "1.20.1-forge": {
+        "curseforge": 10509244,
+        "modrinth": "Utyy8ikZ"
+      },
+      "1.21.1-fabric": {
+        "curseforge": 10509245,
+        "modrinth": "x77AU9lk"
+      },
+      "1.21.1-forge": {
+        "curseforge": 10509246,
+        "modrinth": "GZ3ASwhx"
+      },
+      "1.21.1-neoforge": {
+        "curseforge": 10509247,
+        "modrinth": "9GromtEs"
+      },
+      "26.1-fabric": {
+        "curseforge": 10509248,
+        "modrinth": "IhtExL0R"
+      },
+      "26.1-forge": {
+        "curseforge": 10509249,
+        "modrinth": "SOxmXhZo"
+      },
+      "26.1-neoforge": {
+        "curseforge": 10509250,
+        "modrinth": "MXLQLK2I"
+      },
+      "26.4-fabric": {
+        "curseforge": 10509252,
+        "modrinth": "TSXL1Bip"
+      },
+      "26.4-forge": {
+        "curseforge": 10509253,
+        "modrinth": "Upc5IYUo"
+      },
+      "26.4-neoforge": {
+        "curseforge": 10509254,
+        "modrinth": "6ihl9Sdh"
+      }
+    }
+  }
+}
