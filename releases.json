@@ -58,6 +58,13 @@
     "runs": [
       52704317396
     ],
-    "files": {}
+    "files": {
+      "1.20.1-fabric": {
+        "modrinth": "UlCIKJAu"
+      },
+      "1.20.1-forge": {
+        "modrinth": "bWZ2SqYu"
+      }
+    }
   }
 }
