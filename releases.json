@@ -78,6 +78,18 @@
       "1.21.1-neoforge": {
         "curseforge": 10731633,
         "modrinth": "drIMIjlA"
+      },
+      "26.1-fabric": {
+        "curseforge": 10731677,
+        "modrinth": "94VXqaQY"
+      },
+      "26.1-forge": {
+        "curseforge": 10731679,
+        "modrinth": "x67jYxAd"
+      },
+      "26.1-neoforge": {
+        "curseforge": 10731680,
+        "modrinth": "MPAhF4QI"
       }
     }
   }
