@@ -200,6 +200,8 @@ def check_bush(server):
     server.cmd("time set 6000")
     server.cmd(f"fill 27 {FLOOR} 23 29 {FLOOR + 2} 25 minecraft:stone hollow")
     server.cmd(f"setblock {at(dark, -1)} minecraft:dirt")
+    # The game updates light on a thread of its own. Until it has, a bush in the box still gets daylight, and may ripen.
+    server.wait_ticks(100)
     for pos in (dark, light):
         server.cmd(f"setblock {at(pos)} {BUSH}[age=0]")
     server.rule("randomTickSpeed", 300)
