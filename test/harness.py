@@ -393,6 +393,8 @@ class Server:
         for line in self.log().splitlines():
             if re.match(r"^\[", line):
                 level = bool(re.search(r"/(WARN|ERROR|FATAL)\]", line))
+            if re.search(MOD + r" \(version \S+ -> \S+\)", line):
+                continue  # NeoForge lists the mods that were updated since the world was last opened.
             if level and re.search(MOD + "|beyondtheclouds|Beyond The Clouds", line):
                 found.append(line)
             elif re.search(r"\b(at|by:) .*cc[./]respawned", line):

@@ -101,6 +101,18 @@ def check_updraft(server):
     wait_for(lambda: not any(server.block((8, FLOOR + d, 8), COLUMN) for d in range(1, 13)), "the updraft to disappear")
 
 
+def check_snow(server):
+    """Snow on a dormant vent melts when the vent is lit, and doesn't block the updraft."""
+    vent = (8, FLOOR, 8)
+    floor(server, vent)
+    server.cmd(f"setblock {at(vent)} {VENT}")
+    server.cmd(f"setblock {at(vent, 1)} minecraft:snow[layers=1]")
+    expect(server.block((8, FLOOR + 1, 8), "minecraft:snow"), "snow doesn't stay on a dormant vent")
+    server.cmd(f"setblock {at(vent)} {ACTIVE}")
+    wait_for(lambda: column_is(server, vent, HEIGHT), "the updraft of a vent that had snow on it", 60)
+    floor(server, vent)
+
+
 def check_lift(server):
     vent = (8, FLOOR, 24)
     floor(server, vent)
@@ -127,6 +139,35 @@ def check_lift(server):
         wait_for(lambda: (server.number(entity, "Pos[1]") or 0) > FLOOR + HEIGHT - 1, f"the updraft to lift the {kind}")
         server.cmd("kill @e[tag=lifted]")
     server.cmd(f"setblock {at(vent)} minecraft:air")
+
+
+def check_lighting(server):
+    """Burning projectiles light a vent: fire charges from a dispenser, close by and further away, and arrows."""
+    vent = (8, FLOOR, 8)
+
+    def dormant_vent():
+        floor(server, vent, 5)
+        server.cmd("kill @e[type=minecraft:arrow]")
+        server.cmd(f"setblock {at(vent)} {VENT}")
+
+    for x in (7, 4):
+        dormant_vent()
+        server.cmd(f"setblock {x} {FLOOR} 8 minecraft:dispenser[facing=east]")
+        server.cmd(f"item replace block {x} {FLOOR} 8 container.0 with minecraft:fire_charge")
+        pulse(server, (x, FLOOR + 1, 8))
+        wait_for(lambda: server.block(vent, ACTIVE), f"a fire charge from {8 - x} blocks away to light the vent", 60)
+    wait_for(lambda: column_is(server, vent, HEIGHT), "the updraft of a vent lit by a fire charge")
+    for burning in (False, True):
+        dormant_vent()
+        server.cmd(f"summon minecraft:arrow 8.5 {FLOOR + 4} 8.5 {{Motion:[0.0,-1.0,0.0],Fire:{200 if burning else 0}s}}")
+        if burning:
+            wait_for(lambda: server.block(vent, ACTIVE), "a burning arrow to light the vent", 60)
+        else:
+            wait_for(lambda: "1b" in server.cmd("data get entity @e[type=minecraft:arrow,limit=1] inGround"), "the arrow to land", 60)
+            server.wait_ticks(5)
+            expect(server.block(vent, VENT), "an arrow that doesn't burn lit the vent")
+    floor(server, vent, 5)
+    server.cmd("kill @e[type=minecraft:arrow]")
 
 
 def check_pistons(server):
@@ -307,7 +348,11 @@ def check_islands(server, islands):
     world = server.world()
     problems = []
     for name, island, copy, pos in places:
-        wrong = compare(world, island, lambda p: (pos[0] + p[0], pos[1] + p[1], pos[2] + p[2]))
+        def where(p):
+            return pos[0] + p[0], pos[1] + p[1], pos[2] + p[2]
+        wrong = compare(world, island, where)
+        wrong = [*wrong.values()] + [f"the vent at {p} has no updraft" for p, block, _ in island["blocks"]
+                                     if block == ACTIVE and not column_is(server, where(p), HEIGHT)]
         if wrong:
             problems.append(f"{name}{' (copy)' if copy else ''}: {len(wrong)} blocks changed: {'; '.join(wrong[:8])}")
     server.cmd(f"forceload remove {x1 * 16} {z1 * 16} {x2 * 16} {z2 * 16}")
@@ -315,8 +360,8 @@ def check_islands(server, islands):
 
 
 def compare(world, island, where, strict=False):
-    """The blocks of a placed island that differ from its file, apart from what grows and spreads."""
-    wrong = []
+    """The blocks of a placed island that differ from its file, by position, apart from what grows and spreads."""
+    wrong = {}
     blocks = {pos: (name, props) for pos, name, props in island["blocks"]}
     sx, sy, sz = island["size"]
     for x in range(sx):
@@ -342,7 +387,7 @@ def compare(world, island, where, strict=False):
                     continue  # In cold biomes.
                 elif strict and name in ("stone", "andesite", "tuff") and got.endswith("_ore"):
                     continue  # A vein of the chunk next to it, which was made later.
-                wrong.append(f"{name} at {x} {y} {z} is {got}{got_props if name == got else ''}")
+                wrong[x, y, z] = f"{name} at {x} {y} {z} is {got}{got_props if name == got else ''}"
     return wrong
 
 
@@ -387,8 +432,11 @@ def unload_cluster(server, start):
     server.cmd(f"forceload remove {(cx - REACH) * 16} {(cz - REACH) * 16} {(cx + REACH) * 16} {(cz + REACH) * 16}")
 
 
-def check_cluster(server, start, islands):
-    """Every island of a generated cluster is there, whole, and at the right height."""
+def check_cluster(server, start, islands, old_islands=None):
+    """
+    Every island of a generated cluster is there, whole, and at the right height. With old_islands, part of it was made
+    by the last release, so islands that changed since then may have blocks of both.
+    """
     server.save()
     world = server.world()
     pieces = [p for p in world.structure(*start) if "/floating_island/" in p[0].replace(":", "/")]
@@ -403,11 +451,15 @@ def check_cluster(server, start, islands):
             x, y, z = rotate(p, rotation)
             return pos[0] + x, pos[1] + y, pos[2] + z
         wrong = compare(world, islands[name], where, strict=True)
+        if wrong and old_islands:
+            old = compare(world, old_islands[name], where, strict=True)
+            wrong = {pos: text for pos, text in wrong.items() if pos in old}
         if wrong:
-            problems.append(f"{name} at {pos}: {len(wrong)} blocks are different: {'; '.join(wrong[:6])}")
+            problems.append(f"{name} at {pos}: {len(wrong)} blocks are different: {'; '.join([*wrong.values()][:6])}")
     say(f"{server.case.name}: the cluster at chunk {start} has {len(pieces)} islands, from Y {min(p[3][1] for p in pieces)} "
         f"to {max(p[3][4] for p in pieces)}")
     expect(not problems, "\n    ".join(problems))
+    return pieces
 
 
 # ---------------------------------------------------------------- the last release
@@ -465,7 +517,7 @@ def check_log(server):
 def test_case(case, port, jars, old=None):
     jar = built_jar(case, jars)
     old = old or last_release_jar(case)
-    islands = {n: t for n, t in templates(jar).items() if ":floating_island/" in n}
+    islands, old_islands = ({n: t for n, t in templates(j).items() if ":floating_island/" in n} for j in (jar, old))
     server = Server(case, f"server-{case.name}", port, SEED)
     checks = Checks(server)
     game = None
@@ -485,7 +537,9 @@ def test_case(case, port, jars, old=None):
         if start:
             checks.run("a world of the last release still has everything", check_old_world, server, start[0])
         checks.run("vents make updrafts", check_updraft, server)
+        checks.run("a lit vent melts the snow on it", check_snow, server)
         checks.run("updrafts lift mobs and leave items alone", check_lift, server)
+        checks.run("burning projectiles light vents", check_lighting, server)
         checks.run("pistons and updrafts", check_pistons, server)
         checks.run("bushes ripen in the light and with bone meal", check_bush, server)
         checks.run("drops", check_drops, server)
@@ -496,7 +550,7 @@ def test_case(case, port, jars, old=None):
         if start:
             checks.run("the rest of a half generated cluster", lambda: (load_cluster_half(server, start[0], 0),
                                                                         load_cluster_half(server, start[0], 1),
-                                                                        check_cluster(server, start[0], islands | OLD_ISLANDS(old))))
+                                                                        check_cluster(server, start[0], islands, old_islands)))
             unload_cluster(server, start[0])
         checks.run("a new cluster generates", check_new_cluster, server, islands, start)
         checks.run("the log has no problems", check_log, server)
@@ -510,10 +564,6 @@ def test_case(case, port, jars, old=None):
     return case, checks.results
 
 
-def OLD_ISLANDS(jar):
-    return {n: t for n, t in templates(jar).items() if ":floating_island/" in n}
-
-
 def check_new_cluster(server, islands, old_start):
     """A cluster in chunks that never existed before."""
     for x, z in ((2000, 2000), (-2000, 2000), (2000, -2000)):
@@ -525,7 +575,15 @@ def check_new_cluster(server, islands, old_start):
             break
     for half in (0, 1):
         load_cluster_half(server, start, half)
-    check_cluster(server, start, islands)
+    pieces = check_cluster(server, start, islands)
+    expect(any(name.endswith("/vent") for name, _, _, _ in pieces), "there is no vent island among them")
+    if server.case.at_least("1.21.5"):
+        # Nothing tells a vent that was made with the world to start, so its updraft waits for a random tick.
+        vents = [tuple(a + b for a, b in zip(pos, rotate(p, rotation))) for name, pos, rotation, _ in pieces
+                 for p, block, _ in islands[name]["blocks"] if block == ACTIVE]
+        server.rule("randomTickSpeed", 300)
+        wait_for(lambda: all(server.block((x, y + 1, z), COLUMN) for x, y, z in vents), "the updrafts of the generated vents")
+        server.rule("randomTickSpeed", 0)
     unload_cluster(server, start)
 
 

@@ -111,6 +111,16 @@ class Play:
         expect(took > 30, f"sneaking dropped the player {height - self.y():.0f} blocks in {took} ticks")
         expect(self.health() == 20, f"the player has {self.health()} health after sinking")
 
+    def put_out(self):
+        """After light_and_ride: a shovel puts the vent out."""
+        s, vent = self.server, (0, FLOOR, 2)
+        self.stand(0.5, 0.5, 0, 45)
+        self.hold("minecraft:iron_shovel")
+        self.use()
+        wait_for(lambda: s.block(vent, VENT), "a shovel to put the vent out", 30)
+        wait_for(lambda: not any(s.block((0, FLOOR + d, 2), f"{MOD}:updraft_column") for d in range(1, 13)), "the updraft to go", 30)
+        expect(re.search(r"[dD]amage\"?: 1\b", s.cmd(f"data get {WHERE} SelectedItem")), "the shovel didn't wear down by 1")
+
     def eat(self):
         self.reset()
         self.stand(0.5, -5.5, 180, 0)
@@ -204,6 +214,7 @@ def play_case(case, port, jars):
             game.xdo("windowfocus", window[-1])
         game.xdo("mousemove", 640, 360)
         checks.run("light a vent, ride up and sink", play.light_and_ride)
+        checks.run("put a vent out", play.put_out)
         checks.run("eat a floatberry and land", play.eat)
         checks.run("plant a floatberry and pick the bush", play.plant_and_pick)
         checks.run("mine a vent", play.mine)
