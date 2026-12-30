@@ -65,6 +65,18 @@
       },
       "1.20.1-forge": {
         "modrinth": "bWZ2SqYu"
+      },
+      "1.21.1-fabric": {
+        "curseforge": 10731631,
+        "modrinth": "WT3Lmvo9"
+      },
+      "1.21.1-forge": {
+        "curseforge": 10731632,
+        "modrinth": "LlU0zfJ7"
+      },
+      "1.21.1-neoforge": {
+        "curseforge": 10731633,
+        "modrinth": "drIMIjlA"
       }
     }
   }
