@@ -38,11 +38,11 @@ The mod runs on Fabric, Forge and NeoForge from a single codebase. Apart from Fa
 <table>
   <tr>
     <td width="48" align="center"><img src=".github/media/feature-islands.png" alt="" width="32"></td>
-    <td><b>Floating islands</b><br>Clusters of small and medium islands in six styles: plain, lake, cherry, pale garden, mossy and swamp. Minecraft 1.20.1 and 1.21.1 have no pale garden, so there it's a dark oak island hung with cobwebs.</td>
+    <td><b>Floating islands</b><br>Clusters of small and medium islands in seven styles: plain, lake, cherry, pale garden, mossy, swamp and vent. Minecraft 1.20.1 and 1.21.1 have no pale garden, so there it's a dark oak island hung with cobwebs.</td>
   </tr>
   <tr>
     <td align="center"><img src=".github/media/feature-vent.png" alt="" width="32"></td>
-    <td><b>Gaseous vents</b><br>Light one with flint and steel or a fire charge, and it starts to glow, smoke and crackle.</td>
+    <td><b>Gaseous vents</b><br>Find them on vent islands, in patches of bare rock. Light one with flint and steel or a fire charge, and it starts to glow, smoke and crackle.</td>
   </tr>
   <tr>
     <td align="center"><img src=".github/media/feature-updraft.png" alt="" width="32"></td>
@@ -54,7 +54,7 @@ The mod runs on Fabric, Forge and NeoForge from a single codebase. Apart from Fa
   </tr>
   <tr>
     <td align="center"><img src=".github/media/feature-bush.png" alt="" width="32"></td>
-    <td><b>Floatberry bushes</b><br>Plant floatberries to grow a bush, then pick more berries once it ripens. Landing in one cancels fall damage.</td>
+    <td><b>Floatberry bushes</b><br>They grow wild on vent islands. Plant floatberries to grow your own bush, then pick more berries once it ripens. Landing in one cancels fall damage.</td>
   </tr>
   <tr>
     <td align="center"><img src=".github/media/feature-loaders.png" alt="" width="32"></td>
@@ -69,14 +69,16 @@ The mod runs on Fabric, Forge and NeoForge from a single codebase. Apart from Fa
 
 - Island clusters float above the clouds, from about **Y 190 up to Y 310**, over overworld biomes.
 - There is about one cluster per 60 × 60 chunks (960 × 960 blocks), so you'll need to travel to find the next one.
+- **Vent islands** have gaseous vents and floatberry bushes. Small ones have one vent, medium ones three, one of them already lit.
 - To find the nearest cluster, run `/locate structure beyond_the_clouds:floating_islands`.
 
 ### Gaseous vents and updrafts
 
-1. Use **flint and steel** or a **fire charge** on a gaseous vent. It turns into an **active gaseous vent**, which gives off light level 7. Data packs can add other items to the item tag `beyond_the_clouds:vent_igniters`.
+1. Use **flint and steel** or a **fire charge** on a gaseous vent. It turns into an **active gaseous vent**, which gives off light level 7. Data packs can add other items to the item tag `beyond_the_clouds:vent_igniters`. Flaming arrows light a vent too, and so do the fire charges a dispenser shoots at it.
 2. Half a second later, an **updraft column** rises from the vent, up to 11 blocks high.
 3. While you're inside the updraft you rise steadily, and your fall distance resets. **Sneak** to sink slowly instead.
-4. A block placed in the column cuts it off at that point. Remove the block and the updraft grows back. Break the vent and the whole column disappears.
+4. A block placed in the column cuts it off at that point. Remove the block and the updraft grows back.
+5. Use a **shovel** on the vent to put it out, or break it, and the whole column disappears. Data packs can add other items to the item tag `beyond_the_clouds:vent_extinguishers`.
 
 Vents need a pickaxe to drop. An active vent drops as a dormant vent, unless the pickaxe has Silk Touch.
 
@@ -89,7 +91,7 @@ Vents need a pickaxe to drop. An active vent drops as a dormant vent, unless the
 - Floatberries go in a composter, with the same chance as sweet berries, and you can breed foxes with them.
 
 > [!NOTE]
-> For now, gaseous vents are only in the creative inventory, under Natural Blocks, and have no recipe yet. Floatberries are under Food & Drinks, and you can also brush them out of the suspicious sand on small lake islands.
+> Gaseous vents have no recipe: mine them on vent islands with a pickaxe. Floatberries come from the bushes there, and you can also brush them out of the suspicious sand on small lake islands. In a world you already have, vent islands only appear in parts that weren't generated yet. In the creative inventory, vents are under Natural Blocks and floatberries under Food & Drinks.
 
 <a id="installation"></a>
 <img src=".github/media/header-installation.png" alt="Installation" width="100%">
@@ -182,7 +184,23 @@ The islands are built in Minecraft 26.x and saved in `common/src/since-26.1/`. T
 python3 tools/legacy_islands.py
 ```
 
+The vent islands are made by [`tools/vent_islands.py`](tools/vent_islands.py), on the ground of the plain ones.
+
 To add a new Minecraft version, copy the newest file in `versions/`, update its versions, and build with `-Pmc=<new version>`.
+
+### Testing
+
+`test/servertest.py` tests the built jars on real servers, for every loader and Minecraft version they're published for: vents, updrafts, bushes, drops, every island, and a world made with the last release. `test/playtest.py` plays them in the real game and takes screenshots. They need Java 17, 21 and 25, and starting the game also needs `portablemc`, Xvfb, `xdotool` and ImageMagick. Build every target first, then run:
+
+```bash
+python3 test/servertest.py --accept-eula
+```
+
+```bash
+python3 test/playtest.py --accept-eula
+```
+
+Add `--only forge-26.4.1` to run a part. With `--accept-eula` you agree to the [Minecraft EULA](https://aka.ms/MinecraftEULA) for these servers.
 
 ### Publishing a release
 

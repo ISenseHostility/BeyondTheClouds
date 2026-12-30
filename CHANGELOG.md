@@ -2,6 +2,19 @@
 
 Each release takes its notes from the section below whose `## ` heading lists the version being published. A jar's version is its Minecraft version without the leading `1.`, followed by `mod_patch` from `gradle.properties`, so one section can cover every Minecraft version, e.g. `## 20.1.1, 21.1.1, 26.1.1, 26.4.1`. Add a new section at the top before you publish.
 
+## 20.1.4, 21.1.4, 26.1.4, 26.4.4
+
+You can now find gaseous vents and floatberry bushes in survival. The new islands only appear in parts of the world that weren't generated yet.
+
+### Added
+- Vent islands, small and medium. Small ones have one gaseous vent, medium ones have three, one of them already lit. Floatberry bushes grow around them. Mine the vents with a pickaxe to take them home.
+- Use a shovel on an active vent to put it out. The items that do this are listed in the item tag `beyond_the_clouds:vent_extinguishers`, so data packs can change them.
+- Burning projectiles light gaseous vents: flaming arrows, and the fire charges that dispensers shoot.
+
+### Fixed
+- Red mushrooms on the small cherry island broke as soon as a block next to them changed. They now grow on podzol, on newly generated islands.
+- Snow that lay on a gaseous vent blocked its updraft. It now melts when you light the vent.
+
 ## 20.1.3, 21.1.3, 26.1.3, 26.4.3
 
 ### Added
