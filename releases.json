@@ -93,6 +93,18 @@
       "26.1-neoforge": {
         "curseforge": 10731680,
         "modrinth": "MPAhF4QI"
+      },
+      "26.4-fabric": {
+        "curseforge": 10762773,
+        "modrinth": "saubJiw3"
+      },
+      "26.4-forge": {
+        "curseforge": 10762774,
+        "modrinth": "2E8Fslmk"
+      },
+      "26.4-neoforge": {
+        "curseforge": 10762775,
+        "modrinth": "c8rQDh8e"
       }
     }
   }
